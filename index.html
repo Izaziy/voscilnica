@@ -16,6 +16,26 @@
       text-rendering: optimizeLegibility;
     }
 
+    @keyframes lane-tag {
+      from { transform: translateX(0); }
+      to { transform: translateX(9px); }
+    }
+
+    @keyframes line-flash {
+      from { filter: brightness(1); }
+      to { filter: brightness(2.2); }
+    }
+
+    @keyframes card-deal {
+      from { opacity: 0; transform: translateY(-18px) rotate(7deg) scale(0.9); }
+      to { opacity: 1; transform: translateY(0) rotate(0) scale(1); }
+    }
+
+    @keyframes cookie-pop {
+      45% { color: #fff; transform: scale(1.12); }
+      100% { transform: scale(1); }
+    }
+
     * { box-sizing: border-box; }
 
     body {
@@ -137,6 +157,22 @@
 
     button:disabled { cursor: not-allowed; opacity: 0.55; }
 
+    .race-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .sound-button {
+      min-height: 42px;
+      padding-inline: 14px;
+      border-color: rgb(197 204 218 / 38%);
+      background: rgb(255 255 255 / 4%);
+      color: #c5ccda;
+      font-size: 0.78rem;
+    }
+
     .signature {
       margin: 42px 0 0;
       color: #929caf;
@@ -151,6 +187,9 @@
         radial-gradient(ellipse at 53% 63%, rgb(91 117 151 / 23%), transparent 52%),
         linear-gradient(150deg, rgb(49 67 96 / 20%), rgb(12 19 36 / 40%));
     }
+
+    .scene-wrap.racing .race-label { animation: lane-tag 500ms ease-in-out infinite alternate; }
+    .scene-wrap.racing .finish-line { animation: line-flash 240ms steps(2, end) infinite; }
 
     .scene-wrap::before {
       position: absolute;
@@ -203,6 +242,61 @@
     }
 
     .open-card-button { margin-top: 12px; }
+
+    .open-card-button.is-ready { animation: gift-pulse 1.1s ease-in-out infinite alternate; }
+
+    .countdown {
+      position: absolute;
+      z-index: 3;
+      inset: 30% 0 auto;
+      margin: 0;
+      color: #fff3cc;
+      font: 900 clamp(3rem, 11vw, 6rem)/1 system-ui, sans-serif;
+      text-align: center;
+      text-shadow: 0 0 24px #f4be56, 0 4px 14px #10172b;
+      pointer-events: none;
+    }
+
+    .countdown.tick { animation: countdown-pop 600ms ease-out both; }
+    .countdown[hidden] { display: none; }
+
+    .confetti {
+      position: fixed;
+      z-index: 8;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .confetti-piece {
+      position: absolute;
+      top: -24px;
+      left: var(--x);
+      width: 10px;
+      height: 16px;
+      border-radius: 2px;
+      background: hsl(var(--hue) 85% 65%);
+      opacity: 0;
+      animation: confetti-fall 2.5s cubic-bezier(0.18, 0.65, 0.35, 1) var(--delay) both;
+    }
+
+    @keyframes countdown-pop {
+      0% { opacity: 0; transform: scale(1.7); }
+      20% { opacity: 1; transform: scale(1); }
+      75% { opacity: 1; }
+      100% { opacity: 0; transform: scale(0.82); }
+    }
+
+    @keyframes gift-pulse {
+      from { box-shadow: 0 0 0 rgb(240 212 150 / 0%); }
+      to { box-shadow: 0 0 24px rgb(240 212 150 / 50%); }
+    }
+
+    @keyframes confetti-fall {
+      0% { opacity: 0; transform: translate3d(0, -5vh, 0) rotate(0); }
+      12% { opacity: 1; }
+      100% { opacity: 0; transform: translate3d(var(--drift), 110vh, 0) rotate(760deg); }
+    }
 
     .greeting-card {
       width: min(850px, 100%);
@@ -305,6 +399,8 @@
       font: 600 0.95rem system-ui, sans-serif;
     }
 
+    .cookie-bank.cookies-pop { animation: cookie-pop 480ms ease-out; }
+
     .table {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -340,6 +436,8 @@
       box-shadow: 0 3px 8px #060c1b66;
       font: 700 1rem/1.1 system-ui, sans-serif;
       text-align: center;
+      animation: card-deal 360ms cubic-bezier(0.18, 0.8, 0.28, 1) both;
+      animation-delay: calc(var(--card-index, 0) * 70ms);
     }
 
     .playing-card small { font-size: 1.2rem; }
@@ -408,6 +506,12 @@
       .greeting-card { animation: none; }
       .greeting-card h2,
       .greeting-card p { opacity: 1; animation: none; }
+      .open-card-button.is-ready { animation: none; }
+      .countdown.tick { animation-duration: 250ms; }
+      .scene-wrap.racing .race-label,
+      .scene-wrap.racing .finish-line { animation: none; }
+      .playing-card { animation: none; }
+      .cookie-bank.cookies-pop { animation: none; }
     }
 
     .card[hidden],
@@ -423,10 +527,13 @@
         <p class="eyebrow">Praznična dirka</p>
         <h1 id="greeting">Božiček proti <span>Dedku Mrazu.</span></h1>
         <p class="wish">Dva legendarna dostavljavca, dve športni mašini in ena zasnežena ciljna črta. Kdo bo prvi razvozil darila?</p>
-        <button id="start-race-button" type="button">
-          <span class="button-star" aria-hidden="true">✦</span>
-          <span>Začni dirko!</span>
-        </button>
+        <div class="race-controls">
+          <button id="start-race-button" type="button">
+            <span class="button-star" aria-hidden="true">✦</span>
+            <span>Začni dirko!</span>
+          </button>
+          <button class="sound-button" id="sound-toggle" type="button" aria-pressed="true">Zvok: vklopljen</button>
+        </div>
         <p class="signature">Božiček z rdečim motorjem. Dedek Mraz z modrim. Kdo bo prvi?</p>
         <p class="race-result" id="race-result" role="status" aria-live="polite">Pripravljeni na štart?</p>
         <button class="open-card-button" id="open-card-button" type="button" hidden>
@@ -437,16 +544,18 @@
       <section class="scene-wrap" aria-label="Animirana zimska dirka Božička in Dedka Mraza na športnih motorjih">
         <canvas id="winter-scene" aria-hidden="true"></canvas>
         <p class="fallback" id="scene-fallback" hidden>Motorja čakata na štart!</p>
+        <p class="countdown" id="race-countdown" aria-live="assertive" hidden></p>
         <div class="finish-line" aria-hidden="true"></div>
         <span class="race-label">BOŽIČEK</span>
         <span class="race-label">DEDEK MRAZ</span>
         <p class="scene-caption"><span>✦</span> severni tečaj grand prix <span>✦</span></p>
       </section>
+      <div class="confetti" id="confetti" aria-hidden="true"></div>
     </article>
     <section class="greeting-card" id="greeting-card" aria-labelledby="greeting-message" hidden>
       <img src="./IMG_7998.png" alt="Praznična fotografija z zajčkom">
-      <h2 id="greeting-message" tabindex="-1">PAPRIKKKKKKKI!!!!!!</h2>
-      <p>SREČNO NOVO LETO I SRETAN BOŽIČ MOMAK AJDE ZJ DAŠO!</p>
+      <h2 id="greeting-message" tabindex="-1">PAPRIKKKKKKKK</h2>
+      <p>Srečnga pa zdravga, ej!</p>
     </section>
     <section class="blackjack" aria-labelledby="blackjack-title" hidden>
       <div class="game-intro">
@@ -478,13 +587,17 @@
     import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js";
 
     const canvas = document.querySelector("#winter-scene");
+    const sceneWrap = canvas.parentElement;
     const fallback = document.querySelector("#scene-fallback");
     const startRaceButton = document.querySelector("#start-race-button");
     const openCardButton = document.querySelector("#open-card-button");
     const raceResult = document.querySelector("#race-result");
+    const raceCountdown = document.querySelector("#race-countdown");
     const raceCard = document.querySelector("#race-card");
     const greetingCard = document.querySelector("#greeting-card");
     const blackjack = document.querySelector(".blackjack");
+    const soundToggle = document.querySelector("#sound-toggle");
+    const confetti = document.querySelector("#confetti");
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let racers = [];
     let raceSceneReady = false;
@@ -493,34 +606,163 @@
     let raceStartedAt = 0;
     let raceStartX = -4;
     let raceFinishX = 3.2;
+    let soundEnabled = true;
+    let audioContext = null;
+    let engineOscillator = null;
+    let engineGain = null;
+
+    async function prepareAudio() {
+      if (!soundEnabled) return false;
+      if (!window.AudioContext) {
+        soundToggle.textContent = "Zvok ni podprt";
+        soundToggle.disabled = true;
+        soundToggle.setAttribute("aria-pressed", "false");
+        soundEnabled = false;
+        return false;
+      }
+      try {
+        audioContext ??= new window.AudioContext();
+        if (audioContext.state === "suspended") await audioContext.resume();
+        return true;
+      } catch (error) {
+        soundToggle.textContent = "Zvok ni na voljo";
+        soundToggle.disabled = true;
+        soundToggle.setAttribute("aria-pressed", "false");
+        soundEnabled = false;
+        console.error("Zvočnih učinkov ni bilo mogoče omogočiti:", error);
+        return false;
+      }
+    }
+
+    function playTone(frequency, duration = 0.16, wave = "sine", volume = 0.045) {
+      if (!soundEnabled || !audioContext) return;
+      const oscillator = audioContext.createOscillator();
+      const gain = audioContext.createGain();
+      const start = audioContext.currentTime;
+      oscillator.type = wave;
+      oscillator.frequency.setValueAtTime(frequency, start);
+      gain.gain.setValueAtTime(0.0001, start);
+      gain.gain.exponentialRampToValueAtTime(volume, start + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+      oscillator.connect(gain);
+      gain.connect(audioContext.destination);
+      oscillator.start(start);
+      oscillator.stop(start + duration + 0.02);
+    }
+
+    function startEngineSound() {
+      if (!soundEnabled || !audioContext || engineOscillator) return;
+      const filter = audioContext.createBiquadFilter();
+      engineOscillator = audioContext.createOscillator();
+      engineGain = audioContext.createGain();
+      filter.type = "lowpass";
+      filter.frequency.value = 320;
+      engineOscillator.type = "sawtooth";
+      engineOscillator.frequency.value = 68;
+      engineGain.gain.setValueAtTime(0.0001, audioContext.currentTime);
+      engineGain.gain.exponentialRampToValueAtTime(0.025, audioContext.currentTime + 0.45);
+      engineOscillator.connect(filter);
+      filter.connect(engineGain);
+      engineGain.connect(audioContext.destination);
+      engineOscillator.start();
+    }
+
+    function stopEngineSound() {
+      if (!engineOscillator || !engineGain || !audioContext) return;
+      const oscillator = engineOscillator;
+      engineGain.gain.cancelScheduledValues(audioContext.currentTime);
+      engineGain.gain.setTargetAtTime(0.0001, audioContext.currentTime, 0.12);
+      oscillator.stop(audioContext.currentTime + 0.6);
+      engineOscillator = null;
+      engineGain = null;
+    }
+
+    function makeConfetti() {
+      confetti.replaceChildren();
+      for (let index = 0; index < 48; index += 1) {
+        const piece = document.createElement("span");
+        piece.className = "confetti-piece";
+        piece.style.setProperty("--x", `${Math.random() * 100}%`);
+        piece.style.setProperty("--hue", `${Math.floor(Math.random() * 360)}`);
+        piece.style.setProperty("--delay", `${Math.random() * 0.55}s`);
+        piece.style.setProperty("--drift", `${Math.random() * 220 - 110}px`);
+        confetti.append(piece);
+      }
+      window.setTimeout(() => confetti.replaceChildren(), 3600);
+    }
 
     function finishRace() {
       if (raceFinished) return;
       raceRunning = false;
       raceFinished = true;
+      stopEngineSound();
+      sceneWrap.classList.remove("racing");
       const winner = racers.length
         ? racers.reduce((first, second) => first.durationMs <= second.durationMs ? first : second)
         : { name: "Zimska ekipa" };
-      raceResult.textContent = `${winner.name} je prvi prečkal ciljno črto!`;
+      raceResult.textContent = winner.name === "Božiček"
+        ? "Božiček je zmagal, evo ti darilo!"
+        : `${winner.name} je prvi prečkal ciljno črto — darilo vseeno čaka!`;
+      playTone(784, 0.28, "sine", 0.055);
+      window.setTimeout(() => playTone(988, 0.3, "sine", 0.055), 180);
+      window.setTimeout(() => playTone(1319, 0.52, "sine", 0.06), 380);
+      makeConfetti();
       openCardButton.hidden = false;
+      openCardButton.classList.add("is-ready");
       openCardButton.focus();
     }
 
-    startRaceButton.addEventListener("click", () => {
+    soundToggle.addEventListener("click", async () => {
+      soundEnabled = !soundEnabled;
+      soundToggle.setAttribute("aria-pressed", String(soundEnabled));
+      soundToggle.textContent = soundEnabled ? "Zvok: vklopljen" : "Zvok: izklopljen";
+      if (!soundEnabled) {
+        stopEngineSound();
+      } else if (raceRunning && await prepareAudio()) {
+        startEngineSound();
+      }
+    });
+
+    startRaceButton.addEventListener("click", async () => {
       if (raceFinished || raceRunning) return;
       startRaceButton.disabled = true;
-      raceResult.textContent = "ŠTART! Božiček in Dedek Mraz drvita proti cilju!";
-      if (!raceSceneReady) {
-        window.setTimeout(finishRace, 1000);
-        return;
-      }
-      const baseDuration = reducedMotion ? 1500 : 5200;
-      const variation = reducedMotion ? 350 : 2100;
-      racers.forEach((racer) => {
-        racer.durationMs = baseDuration + Math.random() * variation;
-      });
-      raceStartedAt = performance.now();
-      raceRunning = true;
+      await prepareAudio();
+      let count = 3;
+      const countdownTick = () => {
+        raceCountdown.hidden = false;
+        raceCountdown.textContent = count > 0 ? String(count) : "ŠTART!";
+        raceCountdown.classList.remove("tick");
+        void raceCountdown.offsetWidth;
+        raceCountdown.classList.add("tick");
+        if (count > 0) playTone(390 + count * 100, 0.13, "square", 0.035);
+        else playTone(920, 0.26, "sawtooth", 0.055);
+        count -= 1;
+        if (count < 0) {
+          window.setTimeout(() => {
+            raceCountdown.hidden = true;
+            raceResult.textContent = "ŠTART! Božiček in Dedek Mraz drvata proti cilju!";
+            if (!raceSceneReady) {
+              window.setTimeout(finishRace, 900);
+              return;
+            }
+            racers.forEach((racer) => {
+              const isSanta = racer.name === "Božiček";
+              racer.durationMs = isSanta
+                ? 2350 + Math.random() * 300
+                : 2900 + Math.random() * 450;
+              racer.progress = 0;
+              racer.bike.position.x = raceStartX;
+            });
+            raceStartedAt = performance.now();
+            raceRunning = true;
+            sceneWrap.classList.add("racing");
+            startEngineSound();
+          }, 300);
+          return;
+        }
+        window.setTimeout(countdownTick, reducedMotion ? 400 : 650);
+      };
+      countdownTick();
     });
 
     openCardButton.addEventListener("click", () => {
@@ -581,6 +823,7 @@
           const faceDown = hideHoleCard && index === 1;
           const tile = document.createElement("span");
           tile.className = `playing-card${["♥", "♦"].includes(card.suit) ? " red" : ""}${faceDown ? " hidden-card" : ""}`;
+          tile.style.setProperty("--card-index", String(index));
           tile.setAttribute("aria-label", faceDown ? "Skrita karta" : `${card.rank} ${card.suit}`);
           if (!faceDown) {
             tile.append(document.createTextNode(card.rank));
@@ -607,8 +850,12 @@
 
       function finish(message, result) {
         roundActive = false;
-        if (result === "win") cookies += 2;
-        if (result === "blackjack") cookies += 3;
+        if (result === "win" || result === "blackjack") {
+          cookies += result === "blackjack" ? 3 : 2;
+          bank.classList.remove("cookies-pop");
+          void bank.offsetWidth;
+          bank.classList.add("cookies-pop");
+        }
         status.textContent = message;
         render(true);
       }
@@ -763,6 +1010,12 @@
         windshield.scale.set(0.8, 0.45, 0.35);
         windshield.position.set(0.73, 0.1, 0.18);
         bike.add(windshield);
+        const headlight = new THREE.Mesh(
+          new THREE.SphereGeometry(0.105, 12, 10),
+          new THREE.MeshStandardMaterial({ color: 0xfff0bd, emissive: 0xffd66b, emissiveIntensity: 3 })
+        );
+        headlight.position.set(1.12, -0.13, 0.19);
+        bike.add(headlight);
         const gift = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.32, 0.32), material(0x8c3d4d, 0.45));
         gift.position.set(-0.67, 0.3, 0.15);
         bike.add(gift);
@@ -829,6 +1082,17 @@
         addBike(0x3569a4, 0xf1f0e8, -0.84, "Dedek Mraz", 0x4778bb)
       ];
 
+      const trailCount = 40;
+      const trailPositions = new Float32Array(trailCount * 6);
+      const trailGeometry = new THREE.BufferGeometry();
+      trailGeometry.setAttribute("position", new THREE.BufferAttribute(trailPositions, 3));
+      const speedTrails = new THREE.LineSegments(
+        trailGeometry,
+        new THREE.LineBasicMaterial({ color: 0xcde6ff, transparent: true, opacity: 0.46 })
+      );
+      speedTrails.visible = false;
+      scene.add(speedTrails);
+
       function resize() {
         const bounds = canvas.parentElement.getBoundingClientRect();
         const width = Math.max(1, bounds.width);
@@ -855,24 +1119,51 @@
       function animate(now = 0) {
         const delta = Math.min(clock.getDelta(), 0.05);
         if (raceRunning) {
-          racers.forEach((racer) => {
-            racer.progress = Math.min((now - raceStartedAt) / racer.durationMs, 1);
+          racers.forEach((racer, index) => {
+            const rawProgress = Math.min((now - raceStartedAt) / racer.durationMs, 1);
+            racer.progress = rawProgress ** 1.4;
             racer.bike.position.x = raceStartX + (raceFinishX - raceStartX) * racer.progress;
+            const acceleration = 1 - racer.progress;
+            racer.bike.rotation.z = Math.sin(now * 0.018 + index) * 0.035 * acceleration;
+            racer.bike.position.y = racer.laneY + Math.sin(now * 0.025 + index) * 0.045 * acceleration;
             racer.wheels.forEach((wheel) => {
-              wheel.rotation.z -= delta * 13;
+              wheel.rotation.z -= delta * (18 + 35 * racer.progress);
             });
           });
+          for (let index = 0; index < trailCount; index += 1) {
+            const racer = racers[index % racers.length];
+            const stripe = Math.floor(index / racers.length);
+            const offset = (stripe % 5) * 0.52 + ((now * (0.003 + racer.progress * 0.012)) % 0.5);
+            const vertical = ((stripe % 4) - 1.5) * 0.2;
+            const start = index * 6;
+            trailPositions[start] = racer.bike.position.x - offset;
+            trailPositions[start + 1] = racer.bike.position.y + vertical;
+            trailPositions[start + 2] = 0.4;
+            trailPositions[start + 3] = trailPositions[start] - (0.2 + racer.progress * 0.55);
+            trailPositions[start + 4] = trailPositions[start + 1];
+            trailPositions[start + 5] = 0.4;
+          }
+          trailGeometry.attributes.position.needsUpdate = true;
+          speedTrails.visible = true;
+          const shake = reducedMotion ? 0 : Math.sin(now * 0.07) * 0.025;
+          camera.position.x = shake;
+          camera.position.y = 0.15 + Math.cos(now * 0.06) * shake;
+          if (engineOscillator && audioContext) {
+            const averageProgress = racers.reduce((sum, racer) => sum + racer.progress, 0) / racers.length;
+            engineOscillator.frequency.setTargetAtTime(68 + averageProgress * 95, audioContext.currentTime, 0.08);
+          }
           if (racers.every((racer) => racer.progress >= 1)) finishRace();
+        } else {
+          speedTrails.visible = false;
+          camera.position.x = 0;
+          camera.position.y = 0.15;
         }
 
         if (!reducedMotion) {
           if (raceRunning) {
             laneMarkers.forEach((marker) => {
-              marker.position.x -= delta * 4;
+              marker.position.x -= delta * 12;
               if (marker.position.x < -6) marker.position.x += 11.7;
-            });
-            racers.forEach((racer, index) => {
-              racer.bike.position.y = racer.laneY + Math.sin(now * 0.007 + index) * 0.025;
             });
           }
           for (let index = 0; index < snowCount; index += 1) {
