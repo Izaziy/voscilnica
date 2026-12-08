@@ -303,6 +303,13 @@
 
     .open-card-button.is-ready { animation: gift-pulse 1.1s ease-in-out infinite alternate; }
 
+    .real-gift-button {
+      display: flex;
+      margin: 22px auto 14px;
+    }
+
+    .real-gift-button[hidden] { display: none; }
+
     .countdown {
       position: absolute;
       z-index: 3;
@@ -398,12 +405,17 @@
       place-items: center;
       overflow: hidden;
       background: radial-gradient(ellipse at center, rgb(41 70 111 / 56%), rgb(10 15 28 / 74%));
-      pointer-events: none;
+      pointer-events: auto;
       isolation: isolate;
       animation: showcase-flash 5s ease-in-out both, showcase-jolt 420ms steps(2, end) 12;
     }
 
     .photo-showcase[hidden] { display: none; }
+    .photo-showcase.is-gift-reveal > img:first-child { display: none; }
+
+    .photo-showcase.is-gift-reveal {
+      animation: gift-showcase-flash 5s ease-in-out both, gift-showcase-jolt 420ms steps(2, end) 12;
+    }
 
     .photo-showcase::before {
       position: absolute;
@@ -506,22 +518,6 @@
 
     .gift-status[hidden] { display: none; }
 
-    .photo-showcase p {
-      position: absolute;
-      z-index: 4;
-      top: 7vh;
-      left: 50%;
-      width: max-content;
-      max-width: 90vw;
-      margin: 0;
-      color: #fff3ad;
-      font: 900 clamp(1.4rem, 5vw, 3.6rem)/1 system-ui, sans-serif;
-      letter-spacing: 0.05em;
-      text-align: center;
-      text-shadow: 0 4px 0 #712f78, 0 0 24px #fff;
-      animation: meme-caption 5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
-    }
-
     @keyframes countdown-pop {
       0% { opacity: 0; transform: scale(1.7); }
       20% { opacity: 1; transform: scale(1); }
@@ -606,12 +602,6 @@
       18%, 35%, 52% { opacity: 0.62; }
     }
 
-    @keyframes meme-caption {
-      0%, 12% { opacity: 0; transform: translate(-50%, -40vh) rotate(-15deg) scale(0.2); }
-      22%, 72% { opacity: 1; transform: translate(-50%, 0) rotate(4deg) scale(1); }
-      82%, 100% { opacity: 0; transform: translate(-50%, 35vh) rotate(18deg) scale(1.4); }
-    }
-
     @keyframes gift-pinball {
       0% { opacity: 0; transform: translate(-170vw, 70vh) rotate(-540deg) scale(0.12); }
       12% { opacity: 1; transform: translate(-35vw, -42vh) rotate(60deg) scale(0.72); }
@@ -636,6 +626,19 @@
     }
 
     @keyframes showcase-jolt {
+      0%, 100% { transform: translate(0, 0) rotate(0); }
+      25% { transform: translate(8px, -5px) rotate(0.6deg); }
+      50% { transform: translate(-7px, 6px) rotate(-0.7deg); }
+      75% { transform: translate(5px, 4px) rotate(0.4deg); }
+    }
+
+    @keyframes gift-showcase-flash {
+      0%, 100% { opacity: 0; }
+      8%, 72% { opacity: 1; }
+      18%, 35%, 52% { opacity: 0.62; }
+    }
+
+    @keyframes gift-showcase-jolt {
       0%, 100% { transform: translate(0, 0) rotate(0); }
       25% { transform: translate(8px, -5px) rotate(0.6deg); }
       50% { transform: translate(-7px, 6px) rotate(-0.7deg); }
@@ -880,21 +883,8 @@
       .greeting-card.is-revealing .wish-text { animation: none; }
       .greeting-card.is-revealing h2,
       .greeting-card.is-revealing .wish-text { opacity: 1; }
-      .photo-showcase,
-      .photo-showcase img,
-      .photo-showcase p,
-      .photo-showcase::before,
-      .photo-showcase .waifu-flight,
-      .explosion-burst,
-      .explosion-burst::after,
-      .waifu-gift,
-      .greeting-card .waifu-gift img { animation: none; }
-      .photo-showcase img { opacity: 1; transform: none; }
-      .photo-showcase .waifu-flight { opacity: 1; transform: translate(-50%, -50%); }
       .playing-card { animation: none; }
       .cookie-bank.cookies-pop { animation: none; }
-      .storm-flake,
-      .confetti-piece { animation: none; display: none; }
     }
 
     .card[hidden],
@@ -945,15 +935,16 @@
     </article>
     <section class="greeting-card" id="greeting-card" aria-labelledby="greeting-message" hidden>
       <img id="greeting-image" src="./IMG_7998.png" alt="Praznična fotografija z zajčkom" role="button" tabindex="0" aria-label="Klikni sliko za ponovitev zvočnega efekta">
-      <figure class="waifu-gift" id="waifu-gift-card" hidden>
-        <img id="waifu-gift-image" alt="SFW presenečenje iz waifu.pics">
-        <figcaption>TAPRAVO DARILO JE TUKAJ 🎁</figcaption>
-      </figure>
-      <p class="gift-status" id="gift-status" role="status" aria-live="polite" hidden></p>
       <h2 id="greeting-message" tabindex="-1">PAPRIKKKKKKKK</h2>
       <p class="wish-text">Srečnga pa zdravga, ej!</p>
       <p class="audio-status" id="audio-status" role="status" aria-live="polite">Po animaciji se predvaja meme zvok. Klikni sliko za ponovitev.</p>
     </section>
+    <button class="real-gift-button" id="real-gift-button" type="button" hidden>Zdaj pa še tapravo darilo</button>
+    <p class="gift-status" id="gift-status" role="status" aria-live="polite" hidden></p>
+    <figure class="waifu-gift" id="waifu-gift-card" hidden>
+      <img id="waifu-gift-image" alt="SFW presenečenje">
+      <figcaption>TAPRAVO DARILO 🎁</figcaption>
+    </figure>
     <section class="blackjack" aria-labelledby="blackjack-title" hidden>
       <div class="game-intro">
         <p class="eyebrow">Postanek v boksih</p>
@@ -985,9 +976,8 @@
     <img src="./IMG_7998.png" alt="">
     <img class="waifu-flight" id="waifu-flight" alt="" hidden>
     <div class="showcase-explosions" id="showcase-explosions" aria-hidden="true"></div>
-    <p>TAPRAVO DARILO JE PADLO IZ NEBA 💥</p>
   </div>
-  <audio id="meme-audio" src="./petrik-rabbit-meme.mp3?v=54cb6ad" preload="auto"></audio>
+  <audio id="meme-audio" src="./petrik-rabbit-meme.mp3?v=gift-button-20261208" preload="auto"></audio>
 
   <script type="module">
     import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js";
@@ -1014,6 +1004,7 @@
     const soundToggle = document.querySelector("#sound-toggle");
     const confetti = document.querySelector("#confetti");
     const boostButton = document.querySelector("#boost-button");
+    const realGiftButton = document.querySelector("#real-gift-button");
     const driverChoices = [...document.querySelectorAll(".driver-choice")];
     const racerLabels = [...document.querySelectorAll(".race-label")];
     const snowStorm = document.querySelector("#snow-storm");
@@ -1034,53 +1025,38 @@
     let engineOscillator = null;
     let engineGain = null;
     let photoShowcaseTimer = 0;
-    let waifuGiftStarted = false;
+    let snowStormTimer = 0;
+    let explosionTimer = 0;
 
     async function getSFWImage(type) {
-      const response = await fetch(`https://api.waifu.pics/sfw/${encodeURIComponent(type)}`, {
+      const params = new URLSearchParams({
+        includedTags: type,
+        isNsfw: "false",
+        pageSize: "1",
+      });
+      const response = await fetch(`https://waifu-api-031n.onrender.com/images?${params}`, {
         headers: { Accept: "application/json" },
       });
-      if (!response.ok) throw new Error(`waifu.pics returned HTTP ${response.status}`);
+      if (!response.ok) throw new Error(`Waifu API returned HTTP ${response.status}`);
       const result = await response.json();
-      if (!result || typeof result.url !== "string") throw new Error("waifu.pics response has no image URL");
-      const imageUrl = new URL(result.url);
-      if (imageUrl.protocol !== "https:") throw new Error("waifu.pics returned a non-HTTPS image URL");
+      const item = Array.isArray(result?.items)
+        ? result.items.find((image) => image?.isNsfw === false && typeof image.url === "string")
+        : null;
+      if (!item) throw new Error("Waifu API returned no SFW image");
+      const imageUrl = new URL(item.url);
+      if (imageUrl.protocol !== "https:") throw new Error("Waifu API returned a non-HTTPS image URL");
       return imageUrl.href;
     }
 
-    function loadWaifuGift() {
-      if (waifuGiftStarted) return;
-      waifuGiftStarted = true;
-      getSFWImage("waifu").then((imageUrl) => {
-        waifuGiftImage.onload = () => {
-          waifuGiftCard.hidden = false;
-          giftStatus.hidden = true;
-        };
-        waifuGiftImage.onerror = () => {
-          giftStatus.textContent = "API slike ni dosegljiv — zajček vseeno dostavi darilo.";
-          giftStatus.hidden = false;
-          console.error("Could not load the SFW gift image:", imageUrl);
-        };
-        waifuFlight.onload = () => {
-          if (!photoShowcase.hidden) waifuFlight.hidden = false;
-        };
-        waifuFlight.onerror = () => {
-          waifuFlight.hidden = true;
-          console.error("Could not load the flying SFW gift image:", imageUrl);
-        };
-        waifuGiftImage.src = imageUrl;
-        waifuFlight.src = imageUrl;
-        if (waifuGiftImage.complete && waifuGiftImage.naturalWidth > 0) {
-          waifuGiftCard.hidden = false;
-          giftStatus.hidden = true;
+    function loadImage(image, imageUrl) {
+      return new Promise((resolve, reject) => {
+        image.onload = resolve;
+        image.onerror = () => reject(new Error("Gift image failed to load"));
+        image.src = imageUrl;
+        if (image.complete) {
+          if (image.naturalWidth > 0) resolve();
+          else reject(new Error("Gift image failed to load"));
         }
-        if (waifuFlight.complete && waifuFlight.naturalWidth > 0 && !photoShowcase.hidden) {
-          waifuFlight.hidden = false;
-        }
-      }).catch((error) => {
-        giftStatus.textContent = "API darila se ni odzval — zajček vseeno dostavi darilo.";
-        giftStatus.hidden = false;
-        console.error("Could not fetch a SFW gift image from waifu.pics:", error);
       });
     }
 
@@ -1103,7 +1079,6 @@
     }
 
     function replayMemeAudio() {
-      window.clearTimeout(photoShowcaseTimer);
       memeAudio.pause();
       memeAudio.currentTime = 0;
       memeAudio.volume = 0.58;
@@ -1111,16 +1086,16 @@
     }
 
     function startPhotoShowcase() {
+      photoShowcase.classList.remove("is-gift-reveal");
+      waifuFlight.hidden = true;
       photoShowcase.hidden = false;
       makeShowcaseExplosions();
+      startSnowStorm();
       greetingCard.classList.add("is-photo-flying");
-      if (waifuFlight.complete && waifuFlight.naturalWidth > 0) waifuFlight.hidden = false;
       memeAudio.pause();
       memeAudio.currentTime = 0;
       memeAudio.volume = 0;
-      audioStatus.textContent = reducedMotion
-        ? "Fotka se prikazuje — zvok sledi!"
-        : "Fotka leti čez zaslon — zvok sledi!";
+      audioStatus.textContent = "Zvok se predvaja po animaciji.";
       if (soundEnabled) {
         const silentPlayback = memeAudio.play();
         if (silentPlayback) silentPlayback.catch(reportMemeAudioError);
@@ -1129,6 +1104,7 @@
       photoShowcaseTimer = window.setTimeout(() => {
         photoShowcase.hidden = true;
         greetingCard.classList.remove("is-photo-flying");
+        photoShowcaseTimer = 0;
         memeAudio.currentTime = 0;
         memeAudio.volume = 0.58;
         if (soundEnabled && !memeAudio.paused && !memeAudio.ended) {
@@ -1136,6 +1112,23 @@
         } else {
           requestMemeAudioPlayback();
         }
+      }, 5000);
+    }
+
+    function startGiftShowcase() {
+      window.clearTimeout(photoShowcaseTimer);
+      photoShowcase.hidden = true;
+      photoShowcase.classList.add("is-gift-reveal");
+      waifuFlight.hidden = false;
+      void photoShowcase.offsetHeight;
+      photoShowcase.hidden = false;
+      makeShowcaseExplosions();
+      startSnowStorm();
+      photoShowcaseTimer = window.setTimeout(() => {
+        photoShowcase.hidden = true;
+        photoShowcase.classList.remove("is-gift-reveal");
+        waifuFlight.hidden = true;
+        photoShowcaseTimer = 0;
       }, 5000);
     }
 
@@ -1220,8 +1213,8 @@
     }
 
     function makeShowcaseExplosions() {
+      window.clearTimeout(explosionTimer);
       showcaseExplosions.replaceChildren();
-      if (reducedMotion) return;
       const bursts = ["💥", "✨", "🎁", "💫"];
       for (let index = 0; index < 12; index += 1) {
         const burst = document.createElement("span");
@@ -1232,12 +1225,15 @@
         burst.style.setProperty("--delay", `${Math.random() * 3.8}s`);
         showcaseExplosions.append(burst);
       }
-      window.setTimeout(() => showcaseExplosions.replaceChildren(), 5200);
+      explosionTimer = window.setTimeout(() => {
+        showcaseExplosions.replaceChildren();
+        explosionTimer = 0;
+      }, 5200);
     }
 
     function startSnowStorm() {
+      window.clearTimeout(snowStormTimer);
       snowStorm.replaceChildren();
-      if (reducedMotion) return;
       const flakes = ["❄", "❅", "❆", "✦"];
       for (let index = 0; index < 110; index += 1) {
         const flake = document.createElement("span");
@@ -1250,7 +1246,10 @@
         flake.style.setProperty("--drift", `${Math.random() * 640 - 320}px`);
         snowStorm.append(flake);
       }
-      window.setTimeout(() => snowStorm.replaceChildren(), 7000);
+      snowStormTimer = window.setTimeout(() => {
+        snowStorm.replaceChildren();
+        snowStormTimer = 0;
+      }, 7000);
     }
 
     function setBoost(active) {
@@ -1330,7 +1329,6 @@
       window.setTimeout(() => playTone(988, 0.3, "sine", 0.055), 180);
       window.setTimeout(() => playTone(1319, 0.52, "sine", 0.06), 380);
       makeConfetti();
-      loadWaifuGift();
       openCardButton.hidden = false;
       openCardButton.classList.add("is-ready");
       driverChoices.forEach((choice) => { choice.disabled = true; });
@@ -1397,11 +1395,34 @@
       greetingCard.hidden = false;
       greetingCard.classList.add("is-revealing");
       blackjack.hidden = false;
-      startSnowStorm();
+      realGiftButton.hidden = false;
+      realGiftButton.disabled = true;
+      window.setTimeout(() => { realGiftButton.disabled = false; }, 5000);
       makeConfetti();
       startPhotoShowcase();
       greetingCard.scrollIntoView({ behavior: reducedMotion ? "instant" : "smooth", block: "start" });
       document.querySelector("#greeting-message").focus({ preventScroll: true });
+    });
+
+    realGiftButton.addEventListener("click", async () => {
+      realGiftButton.disabled = true;
+      giftStatus.textContent = "Nalaganje ...";
+      giftStatus.hidden = false;
+      try {
+        const imageUrl = await getSFWImage("waifu");
+        await Promise.all([
+          loadImage(waifuGiftImage, imageUrl),
+          loadImage(waifuFlight, imageUrl),
+        ]);
+        waifuGiftCard.hidden = false;
+        giftStatus.hidden = true;
+        startGiftShowcase();
+      } catch (error) {
+        giftStatus.textContent = "Slike ni bilo mogoče naložiti. Poskusi znova.";
+        console.error("Could not load a SFW gift image:", error);
+      } finally {
+        realGiftButton.disabled = false;
+      }
     });
 
     greetingImage.addEventListener("click", replayMemeAudio);
