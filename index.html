@@ -4,7 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#10172b">
-  <title>Naj ti novo leto zasije</title>
+  <meta name="description" content="Božiček in Dedek Mraz dirkata skozi zimsko noč. Po dirki odigraj blackjack za virtualne piškote!">
+  <title>Zimska dirka: Božiček proti Dedku Mrazu</title>
   <style>
     :root {
       color-scheme: dark;
@@ -47,6 +48,7 @@
       position: relative;
       z-index: 1;
       display: grid;
+      grid-template-columns: minmax(0, 1fr);
       min-height: 100vh;
       place-items: center;
       padding: 48px 24px;
@@ -54,9 +56,8 @@
 
     .card {
       display: grid;
-      width: min(1050px, 100%);
-      min-height: 590px;
-      grid-template-columns: 0.9fr 1.1fr;
+      width: min(1120px, 100%);
+      grid-template-columns: 0.82fr 1.18fr;
       overflow: hidden;
       border: 1px solid rgb(255 241 212 / 18%);
       border-radius: 28px;
@@ -66,7 +67,7 @@
 
     .message {
       align-self: center;
-      padding: 68px 28px 68px 72px;
+      padding: 56px 24px 56px 58px;
     }
 
     .eyebrow {
@@ -142,7 +143,7 @@
 
     .scene-wrap {
       position: relative;
-      min-height: 590px;
+      min-height: 440px;
       overflow: hidden;
       background:
         radial-gradient(ellipse at 53% 63%, rgb(91 117 151 / 23%), transparent 52%),
@@ -180,6 +181,111 @@
 
     .scene-caption span { color: #f0d496; }
 
+    .race-label {
+      position: absolute;
+      z-index: 1;
+      top: 31%;
+      left: 9%;
+      color: #fff1d2;
+      font: 700 0.68rem system-ui, sans-serif;
+      letter-spacing: 0.14em;
+      text-shadow: 0 2px 8px #10172b;
+      pointer-events: none;
+    }
+
+    .race-label:last-of-type { top: 54%; color: #c9ddff; }
+
+    .blackjack {
+      display: grid;
+      width: min(1120px, 100%);
+      grid-template-columns: 0.75fr 1.25fr;
+      gap: 30px;
+      margin-top: 20px;
+      padding: 30px 38px;
+      border: 1px solid rgb(255 241 212 / 18%);
+      border-radius: 24px;
+      background: linear-gradient(125deg, rgb(29 40 64 / 96%), rgb(24 31 54 / 92%));
+      box-shadow: 0 22px 65px rgb(3 8 20 / 30%);
+    }
+
+    .game-intro h2 {
+      margin: 0 0 12px;
+      color: #f0d496;
+      font-size: 1.8rem;
+      font-weight: 400;
+    }
+
+    .game-intro p,
+    .score-line {
+      color: #c5ccda;
+      font: 0.9rem/1.65 system-ui, sans-serif;
+    }
+
+    .cookie-bank {
+      margin-top: 18px;
+      color: #fff1d2;
+      font: 600 0.95rem system-ui, sans-serif;
+    }
+
+    .table {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px 24px;
+      align-content: start;
+    }
+
+    .hand-title {
+      margin: 0 0 9px;
+      color: #e8c984;
+      font: 600 0.72rem system-ui, sans-serif;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+    }
+
+    .hand {
+      display: flex;
+      min-height: 92px;
+      align-items: flex-start;
+      gap: 7px;
+    }
+
+    .playing-card {
+      display: grid;
+      width: 52px;
+      height: 74px;
+      flex: 0 0 auto;
+      place-content: center;
+      border: 1px solid #e6e3dc;
+      border-radius: 7px;
+      background: #fffaf0;
+      color: #20283a;
+      box-shadow: 0 3px 8px #060c1b66;
+      font: 700 1rem/1.1 system-ui, sans-serif;
+      text-align: center;
+    }
+
+    .playing-card small { font-size: 1.2rem; }
+    .playing-card.red { color: #b63f4b; }
+    .playing-card.hidden-card { border-color: #e3c77f; background: repeating-linear-gradient(45deg, #314866, #314866 5px, #263752 5px, #263752 10px); }
+
+    .game-controls {
+      display: flex;
+      grid-column: 1 / -1;
+      flex-wrap: wrap;
+      gap: 9px;
+      align-items: center;
+      margin-top: 3px;
+    }
+
+    .game-controls button {
+      min-height: 40px;
+      padding: 0 15px;
+      font-size: 0.82rem;
+    }
+
+    .game-controls button:disabled { cursor: not-allowed; opacity: 0.42; transform: none; }
+    .game-status { min-height: 1.4em; margin: 0; color: #f0d496; font: 0.85rem system-ui, sans-serif; }
+
     .fallback {
       position: absolute;
       inset: 0;
@@ -200,9 +306,21 @@
       h1 { font-size: clamp(3.2rem, 14vw, 5rem); }
       .wish { margin: 22px 0 24px; }
       .signature { margin-top: 25px; }
-      .scene-wrap { min-height: 390px; }
+      .scene-wrap { min-height: 360px; }
       .scene-wrap::before { inset: 12px; }
       .scene-caption { bottom: 25px; }
+      .race-label { left: 8%; }
+      .blackjack { grid-template-columns: 1fr; gap: 18px; padding: 25px 22px; }
+      .table { gap: 10px; }
+      .hand { min-height: 82px; gap: 5px; }
+      .playing-card { width: 44px; height: 66px; }
+    }
+
+    @media (max-width: 420px) {
+      main { padding-inline: 10px; }
+      .message { padding-inline: 24px; }
+      .table { grid-template-columns: 1fr; }
+      .hand { min-height: 70px; }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -215,21 +333,47 @@
   <main>
     <article class="card" aria-labelledby="greeting">
       <section class="message">
-        <p class="eyebrow">Mala zimska želja</p>
-        <h1 id="greeting">Naj ti novo leto <span>zasije.</span></h1>
-        <p class="wish">Naj bo polno toplih trenutkov, pogumnih začetkov in majhnih čudežev, ki ti polepšajo vsakdan.</p>
+        <p class="eyebrow">Praznična dirka</p>
+        <h1 id="greeting">Božiček proti <span>Dedku Mrazu.</span></h1>
+        <p class="wish">Dva legendarna dostavljavca, dve športni mašini in ena zasnežena ciljna črta. Kdo bo prvi razvozil darila?</p>
         <button id="wish-button" type="button">
           <span class="button-star" aria-hidden="true">✦</span>
-          <span>Prižgi novoletno zvezdo</span>
+          <span>Pomahaj dirkačema</span>
         </button>
-        <p class="signature">Srečno in čarobno novo leto!</p>
+        <p class="signature">Lepe praznike in varno vožnjo!</p>
       </section>
-      <section class="scene-wrap" aria-label="Animiran zimski prizor z zvezdo in sneženjem">
+      <section class="scene-wrap" aria-label="Animirana zimska dirka Božička in Dedka Mraza na športnih motorjih">
         <canvas id="winter-scene" aria-hidden="true"></canvas>
-        <p class="fallback" id="scene-fallback" hidden>Naj ti v novem letu vedno sveti nekaj lepega.</p>
-        <p class="scene-caption"><span>✦</span> ena želja, tisoč zvezd <span>✦</span></p>
+        <p class="fallback" id="scene-fallback" hidden>Božiček in Dedek Mraz že drvata proti cilju — odigraj blackjack spodaj, da ju počakaš!</p>
+        <span class="race-label">BOŽIČEK</span>
+        <span class="race-label">DEDEK MRAZ</span>
+        <p class="scene-caption"><span>✦</span> severni tečaj grand prix <span>✦</span></p>
       </section>
     </article>
+    <section class="blackjack" aria-labelledby="blackjack-title">
+      <div class="game-intro">
+        <p class="eyebrow">Postanek v boksih</p>
+        <h2 id="blackjack-title">Praznični blackjack</h2>
+        <p>Igraj za virtualne piškote — brez pravega denarja in brez stav. Dobivaš, ko se približaš 21 bolj kot delivec, ne da bi jo presegel.</p>
+        <p class="cookie-bank" id="cookie-bank" aria-live="polite">Piškoti: 20 🍪</p>
+      </div>
+      <div class="table">
+        <div>
+          <p class="hand-title">Delivec <span id="dealer-score"></span></p>
+          <div class="hand" id="dealer-hand" aria-label="Delivčeve karte"></div>
+        </div>
+        <div>
+          <p class="hand-title">Ti <span id="player-score"></span></p>
+          <div class="hand" id="player-hand" aria-label="Tvoje karte"></div>
+        </div>
+        <div class="game-controls">
+          <button id="deal-button" type="button"><span class="button-star" aria-hidden="true">✦</span><span>Nova runda</span></button>
+          <button id="hit-button" type="button" disabled><span>Še karto</span></button>
+          <button id="stand-button" type="button" disabled><span>Stoj</span></button>
+          <p class="game-status" id="game-status" role="status" aria-live="polite">Začni rundo in osvoji piškote.</p>
+        </div>
+      </div>
+    </section>
   </main>
 
   <script type="module">
@@ -237,178 +381,314 @@
 
     const canvas = document.querySelector("#winter-scene");
     const fallback = document.querySelector("#scene-fallback");
-    const button = document.querySelector("#wish-button");
+    const waveButton = document.querySelector("#wish-button");
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    let renderer;
 
-    try {
-      renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
-    } catch (error) {
-      fallback.hidden = false;
-      button.disabled = true;
-      button.setAttribute("aria-label", "Za 3D prizor je potreben brskalnik s podporo za WebGL");
-      console.error("Zimskega prizora ni bilo mogoče prikazati:", error);
+    function setupBlackjack() {
+      const suits = ["♠", "♥", "♦", "♣"];
+      const ranks = ["A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"];
+      const dealerHand = document.querySelector("#dealer-hand");
+      const playerHand = document.querySelector("#player-hand");
+      const dealerScore = document.querySelector("#dealer-score");
+      const playerScore = document.querySelector("#player-score");
+      const bank = document.querySelector("#cookie-bank");
+      const status = document.querySelector("#game-status");
+      const dealButton = document.querySelector("#deal-button");
+      const hitButton = document.querySelector("#hit-button");
+      const standButton = document.querySelector("#stand-button");
+      let deck = [];
+      let dealer = [];
+      let player = [];
+      let roundActive = false;
+      let cookies = 20;
+
+      function makeDeck() {
+        deck = suits.flatMap((suit) => ranks.map((rank) => ({ suit, rank })));
+        for (let index = deck.length - 1; index > 0; index -= 1) {
+          const swapIndex = Math.floor(Math.random() * (index + 1));
+          [deck[index], deck[swapIndex]] = [deck[swapIndex], deck[index]];
+        }
+      }
+
+      function score(hand) {
+        let total = 0;
+        let aces = 0;
+        for (const card of hand) {
+          if (card.rank === "A") {
+            total += 11;
+            aces += 1;
+          } else {
+            total += ["J", "Q", "K"].includes(card.rank) ? 10 : Number(card.rank);
+          }
+        }
+        while (total > 21 && aces > 0) {
+          total -= 10;
+          aces -= 1;
+        }
+        return total;
+      }
+
+      function renderHand(element, hand, hideHoleCard = false) {
+        element.replaceChildren();
+        hand.forEach((card, index) => {
+          const faceDown = hideHoleCard && index === 1;
+          const tile = document.createElement("span");
+          tile.className = `playing-card${["♥", "♦"].includes(card.suit) ? " red" : ""}${faceDown ? " hidden-card" : ""}`;
+          tile.setAttribute("aria-label", faceDown ? "Skrita karta" : `${card.rank} ${card.suit}`);
+          if (!faceDown) {
+            tile.append(document.createTextNode(card.rank));
+            const suit = document.createElement("small");
+            suit.setAttribute("aria-hidden", "true");
+            suit.textContent = card.suit;
+            tile.append(suit);
+          }
+          element.append(tile);
+        });
+      }
+
+      function render(revealDealer = false) {
+        renderHand(playerHand, player);
+        renderHand(dealerHand, dealer, roundActive && !revealDealer);
+        playerScore.textContent = player.length ? `(${score(player)})` : "";
+        dealerScore.textContent = dealer.length
+          ? `(${roundActive && !revealDealer ? score([dealer[0]]) : score(dealer)})`
+          : "";
+        bank.textContent = `Piškoti: ${cookies} 🍪`;
+        hitButton.disabled = !roundActive;
+        standButton.disabled = !roundActive;
+      }
+
+      function finish(message, result) {
+        roundActive = false;
+        if (result === "win") cookies += 2;
+        if (result === "blackjack") cookies += 3;
+        status.textContent = message;
+        render(true);
+      }
+
+      function startRound() {
+        makeDeck();
+        dealer = [deck.pop(), deck.pop()];
+        player = [deck.pop(), deck.pop()];
+        roundActive = true;
+        status.textContent = "Tvoja poteza — vzemi karto ali obstani.";
+        render();
+        const playerNatural = score(player) === 21;
+        const dealerNatural = score(dealer) === 21;
+        if (playerNatural && dealerNatural) finish("Oba imata blackjack — izenačeno!", "tie");
+        else if (playerNatural) finish("Blackjack! Zmagaš in dobiš 3 piškote!", "blackjack");
+        else if (dealerNatural) finish("Delivec ima blackjack. Poskusi še enkrat!", "loss");
+      }
+
+      function hit() {
+        if (!roundActive) return;
+        player.push(deck.pop());
+        if (score(player) > 21) finish("Presegel si 21 — delivec pobere zmago.", "loss");
+        else if (score(player) === 21) stand();
+        else {
+          status.textContent = "Še vedno si v igri — še karta ali obstani?";
+          render();
+        }
+      }
+
+      function stand() {
+        if (!roundActive) return;
+        while (score(dealer) < 17) dealer.push(deck.pop());
+        const playerTotal = score(player);
+        const dealerTotal = score(dealer);
+        if (dealerTotal > 21 || playerTotal > dealerTotal) {
+          finish("Zmagaš! Prislužil si 2 piškota. 🍪", "win");
+        } else if (playerTotal === dealerTotal) {
+          finish("Izenačeno — piškoti ostanejo pri tebi.", "tie");
+        } else {
+          finish("Tokrat zmaga delivec. Poskusi še enkrat!", "loss");
+        }
+      }
+
+      dealButton.addEventListener("click", startRound);
+      hitButton.addEventListener("click", hit);
+      standButton.addEventListener("click", stand);
+      render();
     }
 
-    if (renderer) {
+    setupBlackjack();
+
+    try {
+      const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
       const scene = new THREE.Scene();
-      const camera = new THREE.PerspectiveCamera(36, 1, 0.1, 100);
-      camera.position.set(0, 0.3, 10.5);
-
-      scene.add(new THREE.AmbientLight(0xb7c9e8, 1.8));
-      const starLight = new THREE.PointLight(0xffd77b, 16, 16);
-      starLight.position.set(0, 1.8, 3);
-      scene.add(starLight);
-
-      const starGroup = new THREE.Group();
-      starGroup.position.set(0, 1.35, 0.15);
-      scene.add(starGroup);
-
-      const starShape = new THREE.Shape();
-      for (let point = 0; point < 10; point += 1) {
-        const radius = point % 2 === 0 ? 0.85 : 0.38;
-        const angle = Math.PI / 2 + point * Math.PI / 5;
-        const x = Math.cos(angle) * radius;
-        const y = Math.sin(angle) * radius;
-        if (point === 0) starShape.moveTo(x, y);
-        else starShape.lineTo(x, y);
-      }
-      starShape.closePath();
-
-      const star = new THREE.Mesh(
-        new THREE.ExtrudeGeometry(starShape, {
-          depth: 0.18,
-          bevelEnabled: true,
-          bevelSegments: 3,
-          steps: 1,
-          bevelSize: 0.07,
-          bevelThickness: 0.07
-        }),
-        new THREE.MeshStandardMaterial({
-          color: 0xf3cb72,
-          emissive: 0x9a5c14,
-          emissiveIntensity: 0.55,
-          metalness: 0.55,
-          roughness: 0.27
-        })
-      );
-      starGroup.add(star);
-
-      const halo = new THREE.Mesh(
-        new THREE.TorusGeometry(1.13, 0.012, 8, 100),
-        new THREE.MeshBasicMaterial({ color: 0xd7bd83, transparent: true, opacity: 0.46 })
-      );
-      halo.rotation.x = 0.24;
-      starGroup.add(halo);
+      const camera = new THREE.PerspectiveCamera(37, 1, 0.1, 100);
+      camera.position.set(0, 0.15, 11);
+      scene.add(new THREE.HemisphereLight(0xdceaff, 0x252236, 2.2));
 
       const moon = new THREE.Mesh(
-        new THREE.SphereGeometry(0.31, 32, 24),
-        new THREE.MeshStandardMaterial({ color: 0xe7edf5, emissive: 0x849ab5, emissiveIntensity: 0.45, roughness: 0.45 })
+        new THREE.SphereGeometry(0.34, 24, 24),
+        new THREE.MeshBasicMaterial({ color: 0xffe4a5 })
       );
-      moon.position.set(1.85, 2.45, -0.8);
+      moon.position.set(3.25, 2.3, -1.2);
       scene.add(moon);
 
-      const pineMaterial = new THREE.MeshStandardMaterial({ color: 0x20364a, roughness: 0.9 });
-      const snowMaterial = new THREE.MeshStandardMaterial({ color: 0xdce7f1, roughness: 0.8 });
-      const trunkMaterial = new THREE.MeshStandardMaterial({ color: 0x463848, roughness: 1 });
-      const forest = new THREE.Group();
-      scene.add(forest);
-
-      function addPine(x, y, scale, z) {
-        const tree = new THREE.Group();
-        tree.position.set(x, y, z);
-        tree.scale.setScalar(scale);
-        const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.13, 0.7, 8), trunkMaterial);
-        trunk.position.y = -0.5;
-        tree.add(trunk);
-        for (let tier = 0; tier < 3; tier += 1) {
-          const height = 1.05 - tier * 0.08;
-          const bough = new THREE.Mesh(new THREE.ConeGeometry(0.61 - tier * 0.09, height, 9), pineMaterial);
-          bough.position.y = -0.08 + tier * 0.48;
-          tree.add(bough);
-          const snowCap = new THREE.Mesh(new THREE.ConeGeometry(0.46 - tier * 0.07, 0.54, 9), snowMaterial);
-          snowCap.position.y = 0.18 + tier * 0.48;
-          tree.add(snowCap);
-        }
-        forest.add(tree);
-      }
-
-      addPine(-2.55, -0.12, 1.15, -0.8);
-      addPine(2.35, -0.08, 1.34, -0.5);
-      addPine(-1.65, -0.8, 0.78, 0.5);
-      addPine(1.72, -0.78, 0.82, 0.65);
-
-      const ground = new THREE.Mesh(
-        new THREE.SphereGeometry(3.65, 48, 24),
-        new THREE.MeshStandardMaterial({ color: 0xcbd6e2, roughness: 0.9 })
+      const road = new THREE.Mesh(
+        new THREE.PlaneGeometry(30, 2.8),
+        new THREE.MeshStandardMaterial({ color: 0x344354, roughness: 0.95 })
       );
-      ground.position.set(0, -4.08, -0.1);
-      ground.scale.y = 0.32;
-      scene.add(ground);
+      road.position.set(0, -1.38, -0.8);
+      scene.add(road);
 
-      const presents = new THREE.Group();
-      scene.add(presents);
-      function addPresent(x, y, color, size) {
-        const box = new THREE.Mesh(
-          new THREE.BoxGeometry(size, size * 0.78, size * 0.72),
-          new THREE.MeshStandardMaterial({ color, roughness: 0.48, metalness: 0.12 })
-        );
-        box.position.set(x, y, 0.85);
-        presents.add(box);
-        const ribbon = new THREE.Mesh(
-          new THREE.BoxGeometry(size * 0.13, size * 0.8, size * 0.75),
-          new THREE.MeshStandardMaterial({ color: 0xf0d496, metalness: 0.55, roughness: 0.3 })
-        );
-        ribbon.position.copy(box.position);
-        presents.add(ribbon);
+      const roadEdge = new THREE.Mesh(
+        new THREE.BoxGeometry(30, 0.13, 0.12),
+        new THREE.MeshStandardMaterial({ color: 0xd8e3ee })
+      );
+      roadEdge.position.set(0, -2.78, 0);
+      scene.add(roadEdge);
+
+      const laneMarkers = [];
+      const markerMaterial = new THREE.MeshBasicMaterial({ color: 0xb9c8d6 });
+      for (let index = 0; index < 9; index += 1) {
+        const marker = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.035, 0.04), markerMaterial);
+        marker.position.set(-5 + index * 1.3, -1.38, 0.08);
+        scene.add(marker);
+        laneMarkers.push(marker);
       }
-      addPresent(-0.88, -1.35, 0x9b5860, 0.76);
-      addPresent(0.1, -1.55, 0x51677c, 0.58);
-      addPresent(0.93, -1.3, 0x9b7952, 0.68);
 
-      const snowCount = 520;
+      const snowCount = 380;
       const snowPositions = new Float32Array(snowCount * 3);
       const snowSpeeds = new Float32Array(snowCount);
-      for (let i = 0; i < snowCount; i += 1) {
-        snowPositions[i * 3] = (Math.random() - 0.5) * 9;
-        snowPositions[i * 3 + 1] = Math.random() * 8 - 3.5;
-        snowPositions[i * 3 + 2] = (Math.random() - 0.5) * 5;
-        snowSpeeds[i] = 0.35 + Math.random() * 0.8;
+      for (let index = 0; index < snowCount; index += 1) {
+        snowPositions[index * 3] = (Math.random() - 0.5) * 12;
+        snowPositions[index * 3 + 1] = Math.random() * 7 - 3;
+        snowPositions[index * 3 + 2] = (Math.random() - 0.5) * 4;
+        snowSpeeds[index] = 0.4 + Math.random() * 0.9;
       }
       const snowGeometry = new THREE.BufferGeometry();
       snowGeometry.setAttribute("position", new THREE.BufferAttribute(snowPositions, 3));
-      const snow = new THREE.Points(
+      scene.add(new THREE.Points(
         snowGeometry,
-        new THREE.PointsMaterial({ color: 0xeaf3ff, size: 0.045, transparent: true, opacity: 0.78, sizeAttenuation: true })
-      );
-      scene.add(snow);
+        new THREE.PointsMaterial({ color: 0xf3f7ff, size: 0.045, transparent: true, opacity: 0.8 })
+      ));
 
-      const sparklePositions = new Float32Array(120 * 3);
-      const sparkles = new THREE.Points(
-        new THREE.BufferGeometry(),
-        new THREE.PointsMaterial({ color: 0xffe6a8, size: 0.085, transparent: true, opacity: 0, sizeAttenuation: true })
-      );
-      sparkles.geometry.setAttribute("position", new THREE.BufferAttribute(sparklePositions, 3));
-      scene.add(sparkles);
+      function material(color, roughness = 0.55, metalness = 0) {
+        return new THREE.MeshStandardMaterial({ color, roughness, metalness });
+      }
 
-      let wishLit = false;
-      let burstStarted = 0;
-      button.addEventListener("click", () => {
-        wishLit = true;
-        burstStarted = performance.now();
-        star.material.emissiveIntensity = 2.2;
-        starLight.intensity = 36;
-        sparkles.material.opacity = 1;
-        for (let i = 0; i < 120; i += 1) {
-          const angle = Math.random() * Math.PI * 2;
-          const radius = Math.random() * 2.7;
-          sparklePositions[i * 3] = Math.cos(angle) * radius;
-          sparklePositions[i * 3 + 1] = 1.2 + Math.sin(angle) * radius;
-          sparklePositions[i * 3 + 2] = Math.random() * 2;
+      function addBike(riderColor, trimColor, laneY, phase, hasWhiteBeard) {
+        const bike = new THREE.Group();
+        const wheels = [];
+        const tireMaterial = material(0x151a22, 0.8);
+        const rimMaterial = material(0xb8c3ce, 0.35, 0.8);
+        const bodyMaterial = material(riderColor, 0.34, 0.3);
+        const trimMaterial = material(trimColor, 0.38, 0.45);
+        const darkMaterial = material(0x263346, 0.42, 0.55);
+        const skinMaterial = material(0xf0bb8b, 0.75);
+        const beardMaterial = material(0xf5f0e7, 0.95);
+
+        for (const x of [-0.82, 0.82]) {
+          const wheel = new THREE.Group();
+          wheel.position.set(x, -0.47, 0.16);
+          const tire = new THREE.Mesh(new THREE.TorusGeometry(0.39, 0.09, 10, 28), tireMaterial);
+          const rim = new THREE.Mesh(new THREE.TorusGeometry(0.25, 0.027, 7, 24), rimMaterial);
+          const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.12, 12), trimMaterial);
+          hub.rotation.x = Math.PI / 2;
+          wheel.add(tire, rim, hub);
+          for (let spoke = 0; spoke < 6; spoke += 1) {
+            const line = new THREE.Mesh(new THREE.BoxGeometry(0.018, 0.46, 0.018), rimMaterial);
+            line.rotation.z = spoke * Math.PI / 3;
+            wheel.add(line);
+          }
+          bike.add(wheel);
+          wheels.push(wheel);
         }
-        sparkles.geometry.attributes.position.needsUpdate = true;
-        button.querySelector("span:last-child").textContent = "Tvoja želja že sveti!";
-        button.setAttribute("aria-pressed", "true");
+
+        const chassis = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.13, 0.26), darkMaterial);
+        chassis.position.set(0, -0.32, 0.12);
+        bike.add(chassis);
+        const fairing = new THREE.Mesh(new THREE.SphereGeometry(0.4, 20, 16), bodyMaterial);
+        fairing.scale.set(1.35, 0.58, 0.65);
+        fairing.position.set(0.28, -0.2, 0.12);
+        bike.add(fairing);
+        const nose = new THREE.Mesh(new THREE.ConeGeometry(0.23, 0.72, 8), bodyMaterial);
+        nose.rotation.z = -Math.PI / 2;
+        nose.position.set(0.83, -0.13, 0.12);
+        bike.add(nose);
+        const seat = new THREE.Mesh(new THREE.BoxGeometry(0.64, 0.12, 0.36), darkMaterial);
+        seat.position.set(-0.4, 0.08, 0.12);
+        bike.add(seat);
+        const windshield = new THREE.Mesh(new THREE.SphereGeometry(0.2, 16, 12), material(0x9ed6ec, 0.2, 0.25));
+        windshield.scale.set(0.8, 0.45, 0.35);
+        windshield.position.set(0.73, 0.1, 0.18);
+        bike.add(windshield);
+        const gift = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.32, 0.32), material(0x8c3d4d, 0.45));
+        gift.position.set(-0.67, 0.3, 0.15);
+        bike.add(gift);
+        const giftRibbon = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.34, 0.34), trimMaterial);
+        giftRibbon.position.copy(gift.position);
+        bike.add(giftRibbon);
+
+        const torso = new THREE.Mesh(new THREE.SphereGeometry(0.36, 20, 16), bodyMaterial);
+        torso.scale.set(0.72, 1.32, 0.75);
+        torso.rotation.z = -0.62;
+        torso.position.set(-0.05, 0.62, 0.15);
+        bike.add(torso);
+
+        function limb(start, end, radius, limbMaterial) {
+          const direction = new THREE.Vector3().subVectors(end, start);
+          const segment = new THREE.Mesh(
+            new THREE.CylinderGeometry(radius * 0.78, radius, direction.length(), 10),
+            limbMaterial
+          );
+          segment.position.copy(start).add(end).multiplyScalar(0.5);
+          segment.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), direction.normalize());
+          bike.add(segment);
+        }
+
+        const shoulder = new THREE.Vector3(0.08, 0.82, 0.22);
+        const elbow = new THREE.Vector3(0.57, 0.53, 0.22);
+        const hand = new THREE.Vector3(0.93, 0.32, 0.22);
+        limb(shoulder, elbow, 0.12, bodyMaterial);
+        limb(elbow, hand, 0.09, bodyMaterial);
+        limb(new THREE.Vector3(-0.28, 0.42, 0.18), new THREE.Vector3(-0.62, -0.13, 0.2), 0.14, bodyMaterial);
+        limb(new THREE.Vector3(-0.62, -0.13, 0.2), new THREE.Vector3(-0.49, -0.3, 0.22), 0.105, darkMaterial);
+        limb(new THREE.Vector3(0.05, 0.4, 0.18), new THREE.Vector3(0.62, -0.08, 0.2), 0.14, bodyMaterial);
+        limb(new THREE.Vector3(0.62, -0.08, 0.2), new THREE.Vector3(0.77, -0.28, 0.22), 0.105, darkMaterial);
+
+        const head = new THREE.Mesh(new THREE.SphereGeometry(0.27, 20, 16), skinMaterial);
+        head.position.set(0.42, 1.05, 0.2);
+        bike.add(head);
+        const beard = new THREE.Mesh(new THREE.SphereGeometry(0.24, 16, 12), beardMaterial);
+        beard.scale.set(0.88, 0.7, 0.8);
+        beard.position.set(0.47, 0.84, 0.23);
+        bike.add(beard);
+        const hatBand = new THREE.Mesh(new THREE.SphereGeometry(0.29, 16, 10), beardMaterial);
+        hatBand.scale.set(1, 0.25, 0.9);
+        hatBand.position.set(0.4, 1.27, 0.2);
+        bike.add(hatBand);
+        const hat = new THREE.Mesh(
+          new THREE.ConeGeometry(0.25, 0.48, 10),
+          material(hasWhiteBeard ? 0xc54447 : 0x4778bb, 0.52)
+        );
+        hat.rotation.z = -0.48;
+        hat.position.set(0.34, 1.51, 0.2);
+        bike.add(hat);
+        const pom = new THREE.Mesh(new THREE.SphereGeometry(0.09, 12, 10), beardMaterial);
+        pom.position.set(0.15, 1.69, 0.2);
+        bike.add(pom);
+
+        bike.position.set(-5.3 - phase, laneY, 0);
+        scene.add(bike);
+        return { bike, wheels, phase, laneY };
+      }
+
+      const racers = [
+        addBike(0xb83c43, 0xe7bd62, 0.57, 0, true),
+        addBike(0x3569a4, 0xf1f0e8, -0.84, 3.2, false)
+      ];
+
+      let waving = false;
+      let waveTime = 0;
+      waveButton.addEventListener("click", () => {
+        waving = true;
+        waveTime = performance.now();
+        waveButton.querySelector("span:last-child").textContent = "Dirkača ti mahata nazaj!";
+        waveButton.setAttribute("aria-pressed", "true");
       });
 
       function resize() {
@@ -418,39 +698,53 @@
         renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
         renderer.setSize(width, height, false);
         camera.aspect = width / height;
-        camera.position.z = width < 500 ? 12 : 10.5;
+        camera.position.z = width < 500 ? 13 : 11;
         camera.updateProjectionMatrix();
       }
 
       window.addEventListener("resize", resize);
       resize();
-
       const clock = new THREE.Clock();
+
       function animate(now = 0) {
-        const delta = clock.getDelta();
+        const delta = Math.min(clock.getDelta(), 0.05);
         const elapsed = clock.elapsedTime;
         if (!reducedMotion) {
-          starGroup.rotation.y = Math.sin(elapsed * 0.65) * 0.16;
-          starGroup.rotation.z = Math.sin(elapsed * 0.42) * 0.035;
-          starGroup.position.y = 1.35 + Math.sin(elapsed * 1.1) * 0.09;
-          forest.children.forEach((tree, index) => {
-            tree.rotation.z = Math.sin(elapsed * 0.7 + index) * 0.018;
+          racers.forEach((racer, index) => {
+            const distance = (elapsed * (1.3 + index * 0.13) + racer.phase) % 10.6;
+            racer.bike.position.x = -5.3 + distance;
+            racer.bike.position.y = racer.laneY + Math.sin(elapsed * 7 + index) * 0.025;
+            racer.wheels.forEach((wheel) => {
+              wheel.rotation.z -= delta * 8;
+            });
           });
-          for (let i = 0; i < snowCount; i += 1) {
-            const y = i * 3 + 1;
-            snowPositions[y] -= snowSpeeds[i] * delta;
-            if (snowPositions[y] < -3.8) snowPositions[y] = 4.3;
+          laneMarkers.forEach((marker) => {
+            marker.position.x -= delta * 4;
+            if (marker.position.x < -6) marker.position.x += 11.7;
+          });
+          for (let index = 0; index < snowCount; index += 1) {
+            const y = index * 3 + 1;
+            snowPositions[y] -= snowSpeeds[index] * delta;
+            snowPositions[index * 3] -= delta * 0.14;
+            if (snowPositions[y] < -3.5) {
+              snowPositions[y] = 3.8;
+              snowPositions[index * 3] = (Math.random() - 0.5) * 12;
+            }
           }
           snowGeometry.attributes.position.needsUpdate = true;
         }
-
-        if (wishLit && now - burstStarted > 1800) {
-          sparkles.material.opacity = Math.max(0, 1 - (now - burstStarted - 1800) / 800);
+        if (waving && now - waveTime > 2600) {
+          waving = false;
+          waveButton.querySelector("span:last-child").textContent = "Pomahaj dirkačema";
+          waveButton.setAttribute("aria-pressed", "false");
         }
         renderer.render(scene, camera);
         requestAnimationFrame(animate);
       }
       requestAnimationFrame(animate);
+    } catch (error) {
+      fallback.hidden = false;
+      console.error("3D dirke ni bilo mogoče prikazati:", error);
     }
   </script>
 </body>
