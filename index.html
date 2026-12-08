@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#10172b">
-  <meta name="description" content="Božiček in Dedek Mraz dirkata skozi zimsko noč. Po dirki odigraj blackjack za virtualne piškote!">
-  <title>Zimska dirka: Božiček proti Dedku Mrazu</title>
+  <meta name="description" content="Zaženi praznično dirko Božička in Dedka Mraza, nato odpri osebno novoletno voščilnico.">
+  <title>Praznična dirka in voščilnica</title>
   <style>
     :root {
       color-scheme: dark;
@@ -135,6 +135,8 @@
 
     .button-star { color: #f0d496; font-size: 1.1rem; }
 
+    button:disabled { cursor: not-allowed; opacity: 0.55; }
+
     .signature {
       margin: 42px 0 0;
       color: #929caf;
@@ -166,6 +168,18 @@
       inset: 0;
     }
 
+    .finish-line {
+      position: absolute;
+      z-index: 1;
+      top: 10%;
+      right: 16%;
+      bottom: 17%;
+      width: 14px;
+      background: repeating-linear-gradient(to bottom, #f8f2e7 0 12px, #20283a 12px 24px);
+      box-shadow: 0 0 18px rgb(255 255 255 / 28%);
+      pointer-events: none;
+    }
+
     .scene-caption {
       position: absolute;
       right: 0;
@@ -180,6 +194,70 @@
     }
 
     .scene-caption span { color: #f0d496; }
+
+    .race-result {
+      min-height: 1.5em;
+      margin: 16px 0 0;
+      color: #f0d496;
+      font: 600 0.95rem/1.5 system-ui, sans-serif;
+    }
+
+    .open-card-button { margin-top: 12px; }
+
+    .greeting-card {
+      width: min(850px, 100%);
+      margin: 20px auto 0;
+      padding: clamp(18px, 4vw, 40px);
+      border: 1px solid rgb(255 241 212 / 24%);
+      border-radius: 28px;
+      background: linear-gradient(145deg, #25324c, #171d31);
+      box-shadow: 0 30px 90px rgb(3 8 20 / 46%);
+      text-align: center;
+      animation: card-arrives 700ms cubic-bezier(0.18, 0.8, 0.28, 1) both;
+    }
+
+    .greeting-card img {
+      display: block;
+      width: min(100%, 560px);
+      max-height: 70vh;
+      margin: 0 auto 30px;
+      border: 1px solid rgb(255 241 212 / 22%);
+      border-radius: 18px;
+      background: #10172b;
+      object-fit: contain;
+      box-shadow: 0 16px 45px rgb(0 0 0 / 32%);
+    }
+
+    .greeting-card h2 {
+      margin: 0;
+      color: #f3d691;
+      font: 700 clamp(1.7rem, 5vw, 3.2rem)/1.2 system-ui, sans-serif;
+      overflow-wrap: anywhere;
+      text-wrap: balance;
+    }
+
+    .greeting-card p {
+      margin: 16px 0 0;
+      color: #fff8e9;
+      font: italic clamp(1rem, 2.7vw, 1.35rem)/1.6 Georgia, "Times New Roman", serif;
+      opacity: 0;
+      animation: message-arrives 650ms ease-out 1500ms both;
+    }
+
+    @keyframes card-arrives {
+      from { opacity: 0; transform: translateY(28px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .greeting-card h2 {
+      opacity: 0;
+      animation: message-arrives 650ms ease-out 850ms both;
+    }
+
+    @keyframes message-arrives {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
 
     .race-label {
       position: absolute;
@@ -310,6 +388,7 @@
       .scene-wrap::before { inset: 12px; }
       .scene-caption { bottom: 25px; }
       .race-label { left: 8%; }
+      .finish-line { right: 20%; width: 10px; }
       .blackjack { grid-template-columns: 1fr; gap: 18px; padding: 25px 22px; }
       .table { gap: 10px; }
       .hand { min-height: 82px; gap: 5px; }
@@ -326,31 +405,50 @@
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { scroll-behavior: auto !important; }
       button { transition: none; }
+      .greeting-card { animation: none; }
+      .greeting-card h2,
+      .greeting-card p { opacity: 1; animation: none; }
     }
+
+    .card[hidden],
+    .blackjack[hidden],
+    .greeting-card[hidden],
+    .open-card-button[hidden] { display: none; }
   </style>
 </head>
 <body>
   <main>
-    <article class="card" aria-labelledby="greeting">
+    <article class="card" id="race-card" aria-labelledby="greeting">
       <section class="message">
         <p class="eyebrow">Praznična dirka</p>
         <h1 id="greeting">Božiček proti <span>Dedku Mrazu.</span></h1>
         <p class="wish">Dva legendarna dostavljavca, dve športni mašini in ena zasnežena ciljna črta. Kdo bo prvi razvozil darila?</p>
-        <button id="wish-button" type="button">
+        <button id="start-race-button" type="button">
           <span class="button-star" aria-hidden="true">✦</span>
-          <span>Pomahaj dirkačema</span>
+          <span>Začni dirko!</span>
         </button>
-        <p class="signature">Lepe praznike in varno vožnjo!</p>
+        <p class="signature">Božiček z rdečim motorjem. Dedek Mraz z modrim. Kdo bo prvi?</p>
+        <p class="race-result" id="race-result" role="status" aria-live="polite">Pripravljeni na štart?</p>
+        <button class="open-card-button" id="open-card-button" type="button" hidden>
+          <span class="button-star" aria-hidden="true">✦</span>
+          <span>Odpri voščilnico</span>
+        </button>
       </section>
       <section class="scene-wrap" aria-label="Animirana zimska dirka Božička in Dedka Mraza na športnih motorjih">
         <canvas id="winter-scene" aria-hidden="true"></canvas>
-        <p class="fallback" id="scene-fallback" hidden>Božiček in Dedek Mraz že drvata proti cilju — odigraj blackjack spodaj, da ju počakaš!</p>
+        <p class="fallback" id="scene-fallback" hidden>Motorja čakata na štart!</p>
+        <div class="finish-line" aria-hidden="true"></div>
         <span class="race-label">BOŽIČEK</span>
         <span class="race-label">DEDEK MRAZ</span>
         <p class="scene-caption"><span>✦</span> severni tečaj grand prix <span>✦</span></p>
       </section>
     </article>
-    <section class="blackjack" aria-labelledby="blackjack-title">
+    <section class="greeting-card" id="greeting-card" aria-labelledby="greeting-message" hidden>
+      <img src="./IMG_7998.png" alt="Praznična fotografija z zajčkom">
+      <h2 id="greeting-message" tabindex="-1">PAPRIKKKKKKKI!!!!!!</h2>
+      <p>SREČNO NOVO LETO I SRETAN BOŽIČ MOMAK AJDE ZJ DAŠO!</p>
+    </section>
+    <section class="blackjack" aria-labelledby="blackjack-title" hidden>
       <div class="game-intro">
         <p class="eyebrow">Postanek v boksih</p>
         <h2 id="blackjack-title">Praznični blackjack</h2>
@@ -381,8 +479,57 @@
 
     const canvas = document.querySelector("#winter-scene");
     const fallback = document.querySelector("#scene-fallback");
-    const waveButton = document.querySelector("#wish-button");
+    const startRaceButton = document.querySelector("#start-race-button");
+    const openCardButton = document.querySelector("#open-card-button");
+    const raceResult = document.querySelector("#race-result");
+    const raceCard = document.querySelector("#race-card");
+    const greetingCard = document.querySelector("#greeting-card");
+    const blackjack = document.querySelector(".blackjack");
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let racers = [];
+    let raceSceneReady = false;
+    let raceRunning = false;
+    let raceFinished = false;
+    let raceStartedAt = 0;
+    let raceStartX = -4;
+    let raceFinishX = 3.2;
+
+    function finishRace() {
+      if (raceFinished) return;
+      raceRunning = false;
+      raceFinished = true;
+      const winner = racers.length
+        ? racers.reduce((first, second) => first.durationMs <= second.durationMs ? first : second)
+        : { name: "Zimska ekipa" };
+      raceResult.textContent = `${winner.name} je prvi prečkal ciljno črto!`;
+      openCardButton.hidden = false;
+      openCardButton.focus();
+    }
+
+    startRaceButton.addEventListener("click", () => {
+      if (raceFinished || raceRunning) return;
+      startRaceButton.disabled = true;
+      raceResult.textContent = "ŠTART! Božiček in Dedek Mraz drvita proti cilju!";
+      if (!raceSceneReady) {
+        window.setTimeout(finishRace, 1000);
+        return;
+      }
+      const baseDuration = reducedMotion ? 1500 : 5200;
+      const variation = reducedMotion ? 350 : 2100;
+      racers.forEach((racer) => {
+        racer.durationMs = baseDuration + Math.random() * variation;
+      });
+      raceStartedAt = performance.now();
+      raceRunning = true;
+    });
+
+    openCardButton.addEventListener("click", () => {
+      raceCard.hidden = true;
+      greetingCard.hidden = false;
+      blackjack.hidden = false;
+      greetingCard.scrollIntoView({ behavior: reducedMotion ? "instant" : "smooth", block: "start" });
+      document.querySelector("#greeting-message").focus({ preventScroll: true });
+    });
 
     function setupBlackjack() {
       const suits = ["♠", "♥", "♦", "♣"];
@@ -570,7 +717,7 @@
         return new THREE.MeshStandardMaterial({ color, roughness, metalness });
       }
 
-      function addBike(riderColor, trimColor, laneY, phase, hasWhiteBeard) {
+      function addBike(riderColor, trimColor, laneY, name, hatColor) {
         const bike = new THREE.Group();
         const wheels = [];
         const tireMaterial = material(0x151a22, 0.8);
@@ -663,7 +810,7 @@
         bike.add(hatBand);
         const hat = new THREE.Mesh(
           new THREE.ConeGeometry(0.25, 0.48, 10),
-          material(hasWhiteBeard ? 0xc54447 : 0x4778bb, 0.52)
+          material(hatColor, 0.52)
         );
         hat.rotation.z = -0.48;
         hat.position.set(0.34, 1.51, 0.2);
@@ -672,24 +819,15 @@
         pom.position.set(0.15, 1.69, 0.2);
         bike.add(pom);
 
-        bike.position.set(-5.3 - phase, laneY, 0);
+        bike.position.set(raceStartX, laneY, 0);
         scene.add(bike);
-        return { bike, wheels, phase, laneY };
+        return { bike, wheels, name, laneY, durationMs: 0, progress: 0 };
       }
 
-      const racers = [
-        addBike(0xb83c43, 0xe7bd62, 0.57, 0, true),
-        addBike(0x3569a4, 0xf1f0e8, -0.84, 3.2, false)
+      racers = [
+        addBike(0xb83c43, 0xe7bd62, 0.57, "Božiček", 0xc54447),
+        addBike(0x3569a4, 0xf1f0e8, -0.84, "Dedek Mraz", 0x4778bb)
       ];
-
-      let waving = false;
-      let waveTime = 0;
-      waveButton.addEventListener("click", () => {
-        waving = true;
-        waveTime = performance.now();
-        waveButton.querySelector("span:last-child").textContent = "Dirkača ti mahata nazaj!";
-        waveButton.setAttribute("aria-pressed", "true");
-      });
 
       function resize() {
         const bounds = canvas.parentElement.getBoundingClientRect();
@@ -700,6 +838,14 @@
         camera.aspect = width / height;
         camera.position.z = width < 500 ? 13 : 11;
         camera.updateProjectionMatrix();
+        const halfWidth = camera.position.z * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.aspect;
+        raceStartX = -halfWidth + 1.3;
+        raceFinishX = halfWidth - 1.65;
+        racers.forEach((racer) => {
+          racer.bike.position.x = raceRunning
+            ? raceStartX + (raceFinishX - raceStartX) * racer.progress
+            : raceStartX;
+        });
       }
 
       window.addEventListener("resize", resize);
@@ -708,20 +854,27 @@
 
       function animate(now = 0) {
         const delta = Math.min(clock.getDelta(), 0.05);
-        const elapsed = clock.elapsedTime;
-        if (!reducedMotion) {
-          racers.forEach((racer, index) => {
-            const distance = (elapsed * (1.3 + index * 0.13) + racer.phase) % 10.6;
-            racer.bike.position.x = -5.3 + distance;
-            racer.bike.position.y = racer.laneY + Math.sin(elapsed * 7 + index) * 0.025;
+        if (raceRunning) {
+          racers.forEach((racer) => {
+            racer.progress = Math.min((now - raceStartedAt) / racer.durationMs, 1);
+            racer.bike.position.x = raceStartX + (raceFinishX - raceStartX) * racer.progress;
             racer.wheels.forEach((wheel) => {
-              wheel.rotation.z -= delta * 8;
+              wheel.rotation.z -= delta * 13;
             });
           });
-          laneMarkers.forEach((marker) => {
-            marker.position.x -= delta * 4;
-            if (marker.position.x < -6) marker.position.x += 11.7;
-          });
+          if (racers.every((racer) => racer.progress >= 1)) finishRace();
+        }
+
+        if (!reducedMotion) {
+          if (raceRunning) {
+            laneMarkers.forEach((marker) => {
+              marker.position.x -= delta * 4;
+              if (marker.position.x < -6) marker.position.x += 11.7;
+            });
+            racers.forEach((racer, index) => {
+              racer.bike.position.y = racer.laneY + Math.sin(now * 0.007 + index) * 0.025;
+            });
+          }
           for (let index = 0; index < snowCount; index += 1) {
             const y = index * 3 + 1;
             snowPositions[y] -= snowSpeeds[index] * delta;
@@ -733,14 +886,10 @@
           }
           snowGeometry.attributes.position.needsUpdate = true;
         }
-        if (waving && now - waveTime > 2600) {
-          waving = false;
-          waveButton.querySelector("span:last-child").textContent = "Pomahaj dirkačema";
-          waveButton.setAttribute("aria-pressed", "false");
-        }
         renderer.render(scene, camera);
         requestAnimationFrame(animate);
       }
+      raceSceneReady = true;
       requestAnimationFrame(animate);
     } catch (error) {
       fallback.hidden = false;
