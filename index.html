@@ -837,7 +837,7 @@
     <img src="./IMG_7998.png" alt="">
     <p>ZAJČEK JE VSTOPIL V CHAT</p>
   </div>
-  <audio id="meme-audio" src="./petrik-rabbit-meme.mp3" preload="auto"></audio>
+  <audio id="meme-audio" src="./petrik-rabbit-meme.mp3?v=fc15b59-fix" preload="auto"></audio>
 
   <script type="module">
     import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js";
@@ -907,17 +907,14 @@
     }
 
     function startPhotoShowcase() {
-      if (reducedMotion) {
-        replayMemeAudio();
-        return;
-      }
-
       photoShowcase.hidden = false;
       greetingCard.classList.add("is-photo-flying");
       memeAudio.pause();
       memeAudio.currentTime = 0;
       memeAudio.volume = 0;
-      audioStatus.textContent = "Fotka leti čez zaslon — zvok sledi!";
+      audioStatus.textContent = reducedMotion
+        ? "Fotka se prikazuje — zvok sledi!"
+        : "Fotka leti čez zaslon — zvok sledi!";
       if (soundEnabled) {
         const silentPlayback = memeAudio.play();
         if (silentPlayback) silentPlayback.catch(reportMemeAudioError);
