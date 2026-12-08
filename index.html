@@ -61,8 +61,8 @@
       pointer-events: none;
     }
 
-    body::before { top: -13rem; left: -8rem; }
-    body::after { right: -14rem; bottom: -12rem; width: 30rem; height: 30rem; }
+    body::before { top: -13rem; left: -8rem; animation: ambient-drift 14s ease-in-out infinite alternate; }
+    body::after { right: -14rem; bottom: -12rem; width: 30rem; height: 30rem; animation: ambient-drift 18s ease-in-out infinite alternate-reverse; }
 
     main {
       position: relative;
@@ -83,6 +83,7 @@
       border-radius: 28px;
       background: linear-gradient(125deg, rgb(29 40 64 / 96%), rgb(24 31 54 / 92%));
       box-shadow: 0 32px 100px rgb(3 8 20 / 44%), inset 0 1px rgb(255 255 255 / 5%);
+      animation: pit-lane-arrives 850ms cubic-bezier(0.18, 0.8, 0.28, 1) both;
     }
 
     .message {
@@ -173,6 +174,58 @@
       font-size: 0.78rem;
     }
 
+    .driver-picker {
+      display: grid;
+      gap: 8px;
+      margin: 22px 0 14px;
+    }
+
+    .driver-picker-label,
+    .control-hint {
+      margin: 0;
+      color: #c5ccda;
+      font: 0.82rem/1.5 system-ui, sans-serif;
+    }
+
+    .driver-options { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    .driver-choice {
+      min-height: 40px;
+      padding: 0 13px;
+      border-color: rgb(197 204 218 / 38%);
+      background: rgb(255 255 255 / 4%);
+      color: #c5ccda;
+      font-size: 0.82rem;
+    }
+
+    .driver-choice[aria-pressed="true"] {
+      border-color: #f0d496;
+      background: rgb(240 212 150 / 17%);
+      color: #fff1d2;
+      box-shadow: 0 0 18px rgb(240 212 150 / 16%);
+    }
+
+    .driver-choice:hover:not(:disabled) { transform: translateY(-2px) rotate(-1deg); }
+
+    .boost-button {
+      min-height: 46px;
+      margin-top: 12px;
+      border-color: #89d6ff;
+      background: linear-gradient(110deg, #224d70, #355a82);
+      box-shadow: 0 0 18px rgb(93 193 255 / 22%);
+      touch-action: none;
+      user-select: none;
+    }
+
+    .boost-button:not(:disabled) { animation: turbo-blink 650ms ease-in-out infinite alternate; }
+
+    .boost-button.is-boosting {
+      transform: scale(1.05);
+      border-color: #fff1a8;
+      background: linear-gradient(110deg, #8b473f, #b8813e);
+      box-shadow: 0 0 30px rgb(255 198 88 / 75%);
+    }
+
     .signature {
       margin: 42px 0 0;
       color: #929caf;
@@ -190,6 +243,9 @@
 
     .scene-wrap.racing .race-label { animation: lane-tag 500ms ease-in-out infinite alternate; }
     .scene-wrap.racing .finish-line { animation: line-flash 240ms steps(2, end) infinite; }
+    .race-label.is-player { color: #fff0a8; }
+    .race-label.is-player::after { content: " · TI"; }
+    .race-label.is-opponent::after { content: " · CPU"; color: #bec8d8; }
 
     .scene-wrap::before {
       position: absolute;
@@ -241,6 +297,8 @@
       font: 600 0.95rem/1.5 system-ui, sans-serif;
     }
 
+    .race-result.winner-shout { animation: winner-shout 700ms cubic-bezier(0.2, 1.5, 0.4, 1); }
+
     .open-card-button { margin-top: 12px; }
 
     .open-card-button.is-ready { animation: gift-pulse 1.1s ease-in-out infinite alternate; }
@@ -280,11 +338,68 @@
       animation: confetti-fall 2.5s cubic-bezier(0.18, 0.65, 0.35, 1) var(--delay) both;
     }
 
+    .snow-storm {
+      position: fixed;
+      z-index: 20;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .storm-flake {
+      position: absolute;
+      top: -12vh;
+      left: var(--x);
+      color: #fff;
+      font: 700 var(--size)/1 system-ui, sans-serif;
+      opacity: 0;
+      text-shadow: 0 0 14px #bdeaff;
+      animation: storm-blizzard var(--duration) cubic-bezier(0.15, 0.55, 0.35, 1) var(--delay) both;
+    }
+
+    .greeting-card.is-revealing {
+      animation: card-chaos 1.5s cubic-bezier(0.16, 0.85, 0.35, 1) both;
+      box-shadow: 0 0 90px rgb(123 216 255 / 45%), 0 30px 90px rgb(3 8 20 / 46%);
+    }
+
+    .greeting-card.is-revealing img {
+      animation: photo-sled 1.9s cubic-bezier(0.18, 0.8, 0.28, 1) 180ms both;
+    }
+
+    .greeting-card.is-revealing h2 {
+      animation: title-chaos 1.1s cubic-bezier(0.2, 1.4, 0.4, 1) 650ms both;
+    }
+
+    .greeting-card.is-revealing p {
+      animation: wish-stamp 850ms cubic-bezier(0.2, 1.3, 0.4, 1) 1200ms both;
+    }
+
     @keyframes countdown-pop {
       0% { opacity: 0; transform: scale(1.7); }
       20% { opacity: 1; transform: scale(1); }
       75% { opacity: 1; }
       100% { opacity: 0; transform: scale(0.82); }
+    }
+
+    @keyframes ambient-drift {
+      from { transform: translate3d(-12px, -8px, 0) scale(0.92); opacity: 0.55; }
+      to { transform: translate3d(20px, 18px, 0) scale(1.13); opacity: 1; }
+    }
+
+    @keyframes pit-lane-arrives {
+      from { opacity: 0; transform: translateY(28px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes turbo-blink {
+      from { filter: brightness(0.96); }
+      to { filter: brightness(1.23); }
+    }
+
+    @keyframes winner-shout {
+      0% { transform: scale(0.7) rotate(-4deg); }
+      65% { transform: scale(1.12) rotate(3deg); }
+      100% { transform: scale(1) rotate(0); }
     }
 
     @keyframes gift-pulse {
@@ -296,6 +411,41 @@
       0% { opacity: 0; transform: translate3d(0, -5vh, 0) rotate(0); }
       12% { opacity: 1; }
       100% { opacity: 0; transform: translate3d(var(--drift), 110vh, 0) rotate(760deg); }
+    }
+
+    @keyframes storm-blizzard {
+      0% { opacity: 0; transform: translate3d(0, -15vh, 0) rotate(0) scale(0.4); }
+      12% { opacity: 0.96; }
+      58% { transform: translate3d(var(--drift), 52vh, 0) rotate(480deg) scale(1.2); }
+      100% { opacity: 0; transform: translate3d(var(--drift), 120vh, 0) rotate(1080deg) scale(0.7); }
+    }
+
+    @keyframes card-chaos {
+      0% { opacity: 0; transform: translateY(100vh) rotate(18deg) scale(0.12); }
+      38% { opacity: 1; transform: translateY(-30px) rotate(-8deg) scale(1.08); }
+      55% { transform: translateY(16px) rotate(5deg) scale(0.96); }
+      72% { transform: translateY(-8px) rotate(-2deg) scale(1.02); }
+      100% { opacity: 1; transform: translateY(0) rotate(0) scale(1); }
+    }
+
+    @keyframes photo-sled {
+      0% { opacity: 0; transform: translateX(-120vw) rotate(-24deg) scale(0.35); }
+      50% { opacity: 1; transform: translateX(24px) rotate(8deg) scale(1.06); }
+      70% { transform: translateX(-12px) rotate(-4deg) scale(0.98); }
+      100% { opacity: 1; transform: translateX(0) rotate(0) scale(1); }
+    }
+
+    @keyframes title-chaos {
+      0% { opacity: 0; transform: scale(0.05) rotate(-35deg); }
+      58% { opacity: 1; transform: scale(1.28) rotate(9deg); }
+      78% { transform: scale(0.88) rotate(-5deg); }
+      100% { opacity: 1; transform: scale(1) rotate(0); }
+    }
+
+    @keyframes wish-stamp {
+      0% { opacity: 0; transform: translateY(120px) rotate(12deg) scale(0.3); }
+      70% { opacity: 1; transform: translateY(-8px) rotate(-3deg) scale(1.08); }
+      100% { opacity: 1; transform: translateY(0) rotate(0) scale(1); }
     }
 
     .greeting-card {
@@ -503,6 +653,11 @@
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { scroll-behavior: auto !important; }
       button { transition: none; }
+      body::before,
+      body::after,
+      .card,
+      .boost-button:not(:disabled) { animation: none; }
+      .race-result.winner-shout { animation: none; }
       .greeting-card { animation: none; }
       .greeting-card h2,
       .greeting-card p { opacity: 1; animation: none; }
@@ -510,8 +665,16 @@
       .countdown.tick { animation-duration: 250ms; }
       .scene-wrap.racing .race-label,
       .scene-wrap.racing .finish-line { animation: none; }
+      .greeting-card.is-revealing,
+      .greeting-card.is-revealing img,
+      .greeting-card.is-revealing h2,
+      .greeting-card.is-revealing p { animation: none; }
+      .greeting-card.is-revealing h2,
+      .greeting-card.is-revealing p { opacity: 1; }
       .playing-card { animation: none; }
       .cookie-bank.cookies-pop { animation: none; }
+      .storm-flake,
+      .confetti-piece { animation: none; display: none; }
     }
 
     .card[hidden],
@@ -524,9 +687,17 @@
   <main>
     <article class="card" id="race-card" aria-labelledby="greeting">
       <section class="message">
-        <p class="eyebrow">Praznična dirka</p>
+        <p class="eyebrow">Severni tečaj · zaprta proga</p>
         <h1 id="greeting">Božiček proti <span>Dedku Mrazu.</span></h1>
-        <p class="wish">Dva legendarna dostavljavca, dve športni mašini in ena zasnežena ciljna črta. Kdo bo prvi razvozil darila?</p>
+        <p class="wish">Dva legendarna dostavljavca. Preveč kakava. Ena vprašljiva linija skozi ovinek.</p>
+        <div class="driver-picker" role="group" aria-label="Izberi svojega dirkača">
+          <p class="driver-picker-label">Koga voziš?</p>
+          <div class="driver-options">
+            <button class="driver-choice" type="button" data-driver="santa" aria-pressed="true">Božiček</button>
+            <button class="driver-choice" type="button" data-driver="dedek" aria-pressed="false">Dedek Mraz</button>
+          </div>
+        </div>
+        <p class="control-hint" id="control-hint">Dirkaj z ↑ ali W. Drži za turbo; spusti za kakavov ovinek.</p>
         <div class="race-controls">
           <button id="start-race-button" type="button">
             <span class="button-star" aria-hidden="true">✦</span>
@@ -534,7 +705,8 @@
           </button>
           <button class="sound-button" id="sound-toggle" type="button" aria-pressed="true">Zvok: vklopljen</button>
         </div>
-        <p class="signature">Božiček z rdečim motorjem. Dedek Mraz z modrim. Kdo bo prvi?</p>
+        <button class="boost-button" id="boost-button" type="button" aria-pressed="false" disabled>Drži ↑ za TURBO</button>
+        <p class="signature">Čelade gor. Alkohol dol. Kakav v boksih.</p>
         <p class="race-result" id="race-result" role="status" aria-live="polite">Pripravljeni na štart?</p>
         <button class="open-card-button" id="open-card-button" type="button" hidden>
           <span class="button-star" aria-hidden="true">✦</span>
@@ -546,11 +718,10 @@
         <p class="fallback" id="scene-fallback" hidden>Motorja čakata na štart!</p>
         <p class="countdown" id="race-countdown" aria-live="assertive" hidden></p>
         <div class="finish-line" aria-hidden="true"></div>
-        <span class="race-label">BOŽIČEK</span>
-        <span class="race-label">DEDEK MRAZ</span>
+        <span class="race-label is-player" data-racer="santa">BOŽIČEK</span>
+        <span class="race-label is-opponent" data-racer="dedek">DEDEK MRAZ</span>
         <p class="scene-caption"><span>✦</span> severni tečaj grand prix <span>✦</span></p>
       </section>
-      <div class="confetti" id="confetti" aria-hidden="true"></div>
     </article>
     <section class="greeting-card" id="greeting-card" aria-labelledby="greeting-message" hidden>
       <img src="./IMG_7998.png" alt="Praznična fotografija z zajčkom">
@@ -582,6 +753,8 @@
       </div>
     </section>
   </main>
+  <div class="confetti" id="confetti" aria-hidden="true"></div>
+  <div class="snow-storm" id="snow-storm" aria-hidden="true"></div>
 
   <script type="module">
     import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js";
@@ -598,14 +771,22 @@
     const blackjack = document.querySelector(".blackjack");
     const soundToggle = document.querySelector("#sound-toggle");
     const confetti = document.querySelector("#confetti");
+    const boostButton = document.querySelector("#boost-button");
+    const driverChoices = [...document.querySelectorAll(".driver-choice")];
+    const racerLabels = [...document.querySelectorAll(".race-label")];
+    const snowStorm = document.querySelector("#snow-storm");
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let racers = [];
+    let playerRacer = null;
+    let selectedDriverId = "santa";
     let raceSceneReady = false;
     let raceRunning = false;
     let raceFinished = false;
+    let boostHeld = false;
     let raceStartedAt = 0;
     let raceStartX = -4;
     let raceFinishX = 3.2;
+    let raceTrackLength = raceFinishX - raceStartX;
     let soundEnabled = true;
     let audioContext = null;
     let engineOscillator = null;
@@ -691,24 +872,104 @@
       window.setTimeout(() => confetti.replaceChildren(), 3600);
     }
 
-    function finishRace() {
+    function startSnowStorm() {
+      snowStorm.replaceChildren();
+      if (reducedMotion) return;
+      const flakes = ["❄", "❅", "❆", "✦"];
+      for (let index = 0; index < 110; index += 1) {
+        const flake = document.createElement("span");
+        flake.className = "storm-flake";
+        flake.textContent = flakes[index % flakes.length];
+        flake.style.setProperty("--x", `${Math.random() * 100}%`);
+        flake.style.setProperty("--size", `${18 + Math.random() * 54}px`);
+        flake.style.setProperty("--duration", `${2.4 + Math.random() * 2.8}s`);
+        flake.style.setProperty("--delay", `${Math.random() * 0.9}s`);
+        flake.style.setProperty("--drift", `${Math.random() * 640 - 320}px`);
+        snowStorm.append(flake);
+      }
+      window.setTimeout(() => snowStorm.replaceChildren(), 7000);
+    }
+
+    function setBoost(active) {
+      if (!raceRunning && active) return;
+      boostHeld = active;
+      boostButton.classList.toggle("is-boosting", active);
+      boostButton.setAttribute("aria-pressed", String(active));
+      boostButton.textContent = active ? "KAKAV TURBOOO! ZING!" : "Drži ↑ za TURBO";
+    }
+
+    function updateDriverSelection() {
+      driverChoices.forEach((choice) => {
+        const selected = choice.dataset.driver === selectedDriverId;
+        choice.setAttribute("aria-pressed", String(selected));
+      });
+      racerLabels.forEach((label) => {
+        const selected = label.dataset.racer === selectedDriverId;
+        label.classList.toggle("is-player", selected);
+        label.classList.toggle("is-opponent", !selected);
+      });
+      playerRacer = racers.find((racer) => racer.id === selectedDriverId) || null;
+      racers.forEach((racer) => {
+        racer.isPlayer = racer === playerRacer;
+        racer.bike.scale.setScalar(racer.isPlayer ? 1.06 : 1);
+      });
+    }
+
+    driverChoices.forEach((choice) => {
+      choice.addEventListener("click", () => {
+        if (startRaceButton.disabled) return;
+        selectedDriverId = choice.dataset.driver;
+        updateDriverSelection();
+      });
+    });
+
+    boostButton.addEventListener("pointerdown", (event) => {
+      if (!raceRunning) return;
+      event.preventDefault();
+      boostButton.setPointerCapture(event.pointerId);
+      setBoost(true);
+    });
+    for (const eventName of ["pointerup", "pointercancel", "lostpointercapture"]) {
+      boostButton.addEventListener(eventName, () => setBoost(false));
+    }
+    window.addEventListener("keydown", (event) => {
+      if (raceRunning && ["ArrowUp", "w", "W"].includes(event.key)) {
+        event.preventDefault();
+        setBoost(true);
+      }
+    });
+    window.addEventListener("keyup", (event) => {
+      if (["ArrowUp", "w", "W"].includes(event.key)) setBoost(false);
+    });
+    window.addEventListener("blur", () => setBoost(false));
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) setBoost(false);
+    });
+
+    function finishRace(winner = null) {
       if (raceFinished) return;
       raceRunning = false;
       raceFinished = true;
+      setBoost(false);
+      boostButton.disabled = true;
       stopEngineSound();
       sceneWrap.classList.remove("racing");
-      const winner = racers.length
-        ? racers.reduce((first, second) => first.durationMs <= second.durationMs ? first : second)
-        : { name: "Zimska ekipa" };
-      raceResult.textContent = winner.name === "Božiček"
+      const raceWinner = winner || (racers.length
+        ? racers.reduce((first, second) => first.distance >= second.distance ? first : second)
+        : { id: selectedDriverId, name: selectedDriverId === "santa" ? "Božiček" : "Dedek Mraz" });
+      raceResult.textContent = raceWinner.id === "santa"
         ? "Božiček je zmagal, evo ti darilo!"
-        : `${winner.name} je prvi prečkal ciljno črto — darilo vseeno čaka!`;
+        : "Dedek Mraz je zmagal — evo ti darilo!";
+      raceResult.classList.remove("winner-shout");
+      void raceResult.offsetWidth;
+      raceResult.classList.add("winner-shout");
       playTone(784, 0.28, "sine", 0.055);
       window.setTimeout(() => playTone(988, 0.3, "sine", 0.055), 180);
       window.setTimeout(() => playTone(1319, 0.52, "sine", 0.06), 380);
       makeConfetti();
       openCardButton.hidden = false;
       openCardButton.classList.add("is-ready");
+      driverChoices.forEach((choice) => { choice.disabled = true; });
       openCardButton.focus();
     }
 
@@ -726,6 +987,7 @@
     startRaceButton.addEventListener("click", async () => {
       if (raceFinished || raceRunning) return;
       startRaceButton.disabled = true;
+      driverChoices.forEach((choice) => { choice.disabled = true; });
       await prepareAudio();
       let count = 3;
       const countdownTick = () => {
@@ -745,11 +1007,10 @@
               window.setTimeout(finishRace, 900);
               return;
             }
+            playerRacer = racers.find((racer) => racer.id === selectedDriverId);
+            boostButton.disabled = false;
             racers.forEach((racer) => {
-              const isSanta = racer.name === "Božiček";
-              racer.durationMs = isSanta
-                ? 2350 + Math.random() * 300
-                : 2900 + Math.random() * 450;
+              racer.distance = 0;
               racer.progress = 0;
               racer.bike.position.x = raceStartX;
             });
@@ -768,7 +1029,12 @@
     openCardButton.addEventListener("click", () => {
       raceCard.hidden = true;
       greetingCard.hidden = false;
+      greetingCard.classList.add("is-revealing");
       blackjack.hidden = false;
+      startSnowStorm();
+      makeConfetti();
+      playTone(1175, 0.18, "sine", 0.05);
+      window.setTimeout(() => playTone(1568, 0.4, "sine", 0.055), 160);
       greetingCard.scrollIntoView({ behavior: reducedMotion ? "instant" : "smooth", block: "start" });
       document.querySelector("#greeting-message").focus({ preventScroll: true });
     });
@@ -964,7 +1230,7 @@
         return new THREE.MeshStandardMaterial({ color, roughness, metalness });
       }
 
-      function addBike(riderColor, trimColor, laneY, name, hatColor) {
+      function addBike(riderColor, trimColor, laneY, id, name, helmetColor) {
         const bike = new THREE.Group();
         const wheels = [];
         const tireMaterial = material(0x151a22, 0.8);
@@ -1057,30 +1323,34 @@
         beard.scale.set(0.88, 0.7, 0.8);
         beard.position.set(0.47, 0.84, 0.23);
         bike.add(beard);
-        const hatBand = new THREE.Mesh(new THREE.SphereGeometry(0.29, 16, 10), beardMaterial);
-        hatBand.scale.set(1, 0.25, 0.9);
-        hatBand.position.set(0.4, 1.27, 0.2);
-        bike.add(hatBand);
-        const hat = new THREE.Mesh(
-          new THREE.ConeGeometry(0.25, 0.48, 10),
-          material(hatColor, 0.52)
+        const helmet = new THREE.Mesh(new THREE.SphereGeometry(0.33, 18, 14), material(helmetColor, 0.27, 0.22));
+        helmet.scale.set(1.05, 0.92, 0.96);
+        helmet.position.set(0.4, 1.16, 0.18);
+        bike.add(helmet);
+        const helmetStripe = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.055, 0.025), beardMaterial);
+        helmetStripe.position.set(0.4, 1.39, 0.42);
+        bike.add(helmetStripe);
+        const visor = new THREE.Mesh(
+          new THREE.SphereGeometry(0.22, 16, 12),
+          new THREE.MeshStandardMaterial({ color: 0x9ed6ec, transparent: true, opacity: 0.62, roughness: 0.15 })
         );
-        hat.rotation.z = -0.48;
-        hat.position.set(0.34, 1.51, 0.2);
-        bike.add(hat);
-        const pom = new THREE.Mesh(new THREE.SphereGeometry(0.09, 12, 10), beardMaterial);
-        pom.position.set(0.15, 1.69, 0.2);
+        visor.scale.set(1.05, 0.56, 0.28);
+        visor.position.set(0.58, 1.12, 0.39);
+        bike.add(visor);
+        const pom = new THREE.Mesh(new THREE.SphereGeometry(0.075, 12, 10), beardMaterial);
+        pom.position.set(0.22, 1.46, 0.2);
         bike.add(pom);
 
         bike.position.set(raceStartX, laneY, 0);
         scene.add(bike);
-        return { bike, wheels, name, laneY, durationMs: 0, progress: 0 };
+        return { bike, wheels, id, name, laneY, distance: 0, progress: 0, isPlayer: id === selectedDriverId };
       }
 
       racers = [
-        addBike(0xb83c43, 0xe7bd62, 0.57, "Božiček", 0xc54447),
-        addBike(0x3569a4, 0xf1f0e8, -0.84, "Dedek Mraz", 0x4778bb)
+        addBike(0xb83c43, 0xe7bd62, 0.57, "santa", "Božiček", 0xc54447),
+        addBike(0x3569a4, 0xf1f0e8, -0.84, "dedek", "Dedek Mraz", 0x4778bb)
       ];
+      updateDriverSelection();
 
       const trailCount = 40;
       const trailPositions = new Float32Array(trailCount * 6);
@@ -1105,6 +1375,7 @@
         const halfWidth = camera.position.z * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.aspect;
         raceStartX = -halfWidth + 1.3;
         raceFinishX = halfWidth - 1.65;
+        raceTrackLength = 100;
         racers.forEach((racer) => {
           racer.bike.position.x = raceRunning
             ? raceStartX + (raceFinishX - raceStartX) * racer.progress
@@ -1120,14 +1391,21 @@
         const delta = Math.min(clock.getDelta(), 0.05);
         if (raceRunning) {
           racers.forEach((racer, index) => {
-            const rawProgress = Math.min((now - raceStartedAt) / racer.durationMs, 1);
-            racer.progress = rawProgress ** 1.4;
+            const elapsed = (now - raceStartedAt) / 1000;
+            const opponentSpeed = 23 + Math.sin(elapsed * 4.2 + index) * 2.4;
+            const racerSpeed = racer.isPlayer
+              ? (boostHeld ? 42 : 16)
+              : opponentSpeed;
+            racer.distance = Math.min(raceTrackLength, racer.distance + racerSpeed * delta);
+            const rawProgress = racer.distance / raceTrackLength;
+            racer.progress = rawProgress ** 1.12;
             racer.bike.position.x = raceStartX + (raceFinishX - raceStartX) * racer.progress;
             const acceleration = 1 - racer.progress;
-            racer.bike.rotation.z = Math.sin(now * 0.018 + index) * 0.035 * acceleration;
-            racer.bike.position.y = racer.laneY + Math.sin(now * 0.025 + index) * 0.045 * acceleration;
+            const wobble = Math.sin(now * 0.012 + index * 2.4) * 0.035;
+            racer.bike.rotation.z = (wobble + Math.sin(now * 0.028 + index) * 0.055) * acceleration;
+            racer.bike.position.y = racer.laneY + Math.sin(now * 0.025 + index) * 0.075 * acceleration;
             racer.wheels.forEach((wheel) => {
-              wheel.rotation.z -= delta * (18 + 35 * racer.progress);
+              wheel.rotation.z -= delta * (18 + racerSpeed * 1.6);
             });
           });
           for (let index = 0; index < trailCount; index += 1) {
@@ -1149,14 +1427,22 @@
           camera.position.x = shake;
           camera.position.y = 0.15 + Math.cos(now * 0.06) * shake;
           if (engineOscillator && audioContext) {
-            const averageProgress = racers.reduce((sum, racer) => sum + racer.progress, 0) / racers.length;
-            engineOscillator.frequency.setTargetAtTime(68 + averageProgress * 95, audioContext.currentTime, 0.08);
+            const averageSpeed = boostHeld ? 125 : 82;
+            engineOscillator.frequency.setTargetAtTime(68 + averageSpeed, audioContext.currentTime, 0.08);
           }
-          if (racers.every((racer) => racer.progress >= 1)) finishRace();
+          const finisher = racers.find((racer) => racer.distance >= raceTrackLength);
+          if (finisher) finishRace(finisher);
         } else {
           speedTrails.visible = false;
           camera.position.x = 0;
           camera.position.y = 0.15;
+          racers.forEach((racer, index) => {
+            if (!raceFinished) {
+              racer.bike.rotation.z = Math.sin(now * 0.0015 + index) * 0.012;
+              racer.bike.position.y = racer.laneY + Math.sin(now * 0.002 + index) * 0.025;
+              racer.wheels.forEach((wheel) => { wheel.rotation.z += delta * 1.2; });
+            }
+          });
         }
 
         if (!reducedMotion) {
